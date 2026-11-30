@@ -1,0 +1,118 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = $"Resumen de CineNova al {DateTime.Now:dddd dd 'de' MMMM, HH:mm}";
+    decimal maxDay = Math.Max(1, Model.SalesByDay.Max(x => x.Total));
+    int maxTheater = Math.Max(1, Model.SalesByTheater.Select(x => x.Tickets).DefaultIfEmpty(0).Max());
+    int maxMovie = Math.Max(1, Model.TopMovies.Select(x => x.Tickets).DefaultIfEmpty(0).Max());
+}
+
+@section Actions {
+    <a class="btn btn-outline" asp-action="Shows">🕒 Programar función</a>
+    <a class="btn" asp-action="MovieForm">+ Nueva película</a>
+}
+
+<div class="kpis">
+    <div class="kpi accent">
+        <span class="ic">💰</span>
+        <small>Ventas totales</small>
+        <strong>C$ @Model.TotalSales.ToString("N2")</strong>
+    </div>
+    <div class="kpi">
+        <span class="ic">🎟️</span>
+        <small>Boletos vendidos</small>
+        <strong>@Model.TicketsSold</strong>
+    </div>
+    <div class="kpi">
+        <span class="ic">🧾</span>
+        <small>Compras</small>
+        <strong>@Model.OrdersCount</strong>
+    </div>
+    <div class="kpi">
+        <span class="ic">👥</span>
+        <small>Usuarios registrados</small>
+        <strong>@Model.UsersCount</strong>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <h2>Ventas de los últimos 7 días</h2>
+        <div class="bar-chart" role="img" aria-label="Gráfico de ventas por día">
+            @foreach (var (day, total) in Model.SalesByDay)
+            {
+                <div class="bar" title="@day.ToString("dddd dd/MM"): C$ @total.ToString("N2")">
+                    <span class="value">@(total > 0 ? $"C$ {total:N0}" : "")</span>
+                    <span class="fill" style="height:@((int)(total / maxDay * 85))%"></span>
+                    <span class="label">@(day == DateTime.Today ? "Hoy" : day.ToString("ddd"))</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Ingresos por tipo</h2>
+        @{
+            decimal sum = Math.Max(1, Model.TicketSales + Model.SnackSales);
+        }
+        <div class="hbar">
+            <div class="hbar-head"><span>🎟️ Boletos</span><span>C$ @Model.TicketSales.ToString("N2")</span></div>
+            <div class="hbar-track"><span style="width:@((int)(Model.TicketSales / sum * 100))%"></span></div>
+        </div>
+        <div class="hbar">
+            <div class="hbar-head"><span>🍿 Dulcería</span><span>C$ @Model.SnackSales.ToString("N2")</span></div>
+            <div class="hbar-track"><span style="width:@((int)(Model.SnackSales / sum * 100))%;background:var(--gold)"></span></div>
+        </div>
+        <p class="muted" style="font-size:12px">Montos antes de aplicar cupones de descuento.</p>
+
+        <h2 style="margin-top:22px">Cartelera</h2>
+        <div class="hbar-head"><span>Películas a la venta</span><strong>@Model.MoviesShowing</strong></div>
+        <div class="hbar-head"><span>Funciones próximas</span><strong>@Model.UpcomingShows</strong></div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="panel">
+        <h2>Películas más vendidas</h2>
+        @if (!Model.TopMovies.Any())
+        {
+            <p class="muted">Todavía no hay boletos vendidos.</p>
+        }
+        @foreach (var (movie, tickets, total) in Model.TopMovies)
+        {
+            <div class="hbar">
+                <div class="hbar-head"><span>@movie.Title</span><span>@tickets boletos · C$ @total.ToString("N0")</span></div>
+                <div class="hbar-track"><span style="width:@(tickets * 100 / maxMovie)%"></span></div>
+            </div>
+        }
+    </div>
+
+    <div class="panel">
+        <h2>Ventas por cine</h2>
+        @foreach (var (theater, tickets, total) in Model.SalesByTheater)
+        {
+            <div class="hbar">
+                <div class="hbar-head"><span>@theater.Name</span><span>@tickets boletos</span></div>
+                <div class="hbar-track"><span style="width:@(tickets * 100 / maxTheater)%"></span></div>
+            </div>
+        }
+
+        <h2 style="margin-top:22px">Dulcería más vendida</h2>
+        @if (!Model.TopSnacks.Any())
+        {
+            <p class="muted">Todavía no hay productos vendidos.</p>
+        }
+        @foreach (var (snack, quantity) in Model.TopSnacks)
+        {
+            <div class="hbar-head"><span>@snack.Emoji @snack.Name</span><strong>@quantity</strong></div>
+        }
+    </div>
+</div>
+
+<div class="panel">
+    <div class="section-title" style="margin-bottom:14px">
+        <h2 style="margin:0">Últimas compras</h2>
+        <a class="link-arrow" asp-action="Orders">Ver todas →</a>
+    </div>
+    <partial name="_OrdersTable" model="Model.RecentOrders" />
+</div>

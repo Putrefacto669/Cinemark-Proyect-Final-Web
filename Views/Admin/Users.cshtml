@@ -1,0 +1,52 @@
+@model List<UserRecord>
+@{
+    ViewData["Title"] = "Usuarios";
+    ViewData["Subtitle"] = $"{Model.Count} cuentas registradas · {Model.Count(u => u.Admin)} administradores";
+    var stats = (Dictionary<int, (int Orders, decimal Spent)>)ViewBag.Stats;
+    int currentUserId = ViewBag.CurrentUserId;
+}
+
+<div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th class="num">Compras</th>
+                <th class="num">Gastado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                var s = stats.GetValueOrDefault(u.Id);
+                <tr>
+                    <td>
+                        <div style="display:flex;gap:12px;align-items:center">
+                            <span class="avatar">@(u.Name.Length > 0 ? u.Name[..1].ToUpper() : "?")</span>
+                            <div>
+                                <div class="cell-title">@u.Name @(u.Id == currentUserId ? "(vos)" : "")</div>
+                                <small class="muted">@u.Email</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="chip @(u.Admin ? "" : "chip-gray")">@(u.Admin ? "Administrador" : "Cliente")</span></td>
+                    <td class="num">@s.Orders</td>
+                    <td class="num">C$ @s.Spent.ToString("N2")</td>
+                    <td>
+                        @if (u.Id != currentUserId)
+                        {
+                            <form asp-action="SetAdmin" method="post" class="actions"
+                                  onsubmit="return confirm('@(u.Admin ? "¿Quitar el rol de administrador a este usuario?" : "¿Dar acceso de administrador a este usuario?")');">
+                                <input type="hidden" name="id" value="@u.Id">
+                                <input type="hidden" name="admin" value="@((!u.Admin).ToString().ToLower())">
+                                <button class="btn btn-sm btn-outline" type="submit">@(u.Admin ? "Quitar admin" : "Hacer admin")</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

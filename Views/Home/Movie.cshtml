@@ -1,0 +1,154 @@
+@using CineNova.Services
+@model Movie
+@{
+    ViewData["Title"] = Model.Title;
+    var shows = (List<Showtime>)ViewBag.Shows;
+    var theaters = (List<Theater>)ViewBag.Theaters;
+    var dates = (List<DateTime>)ViewBag.Dates;
+    DateTime selectedDate = ViewBag.Date;
+    int? theaterId = ViewBag.TheaterId;
+    var trailerId = YouTube.GetVideoId(Model.TrailerUrl);
+}
+
+<section class="movie-hero" style="background-image:url('@Model.BackdropOrPoster')">
+    <div class="container">
+        <img class="poster" src="@Model.PosterOrDefault" alt="Póster de @Model.Title">
+        <div>
+            <span class="chip chip-dark">@Model.Status</span>
+            <h1 style="margin-top:12px">@Model.Title</h1>
+            <div class="slide-meta">
+                @if (!string.IsNullOrWhiteSpace(Model.Rating))
+                {
+                    <span class="rating-badge">@Model.Rating</span>
+                }
+                <span>@Model.Genre</span><span>·</span><span>@Model.DurationText</span>
+            </div>
+            <p style="max-width:680px;font-size:16px">@Model.Synopsis</p>
+
+            <dl class="credits">
+                @if (!string.IsNullOrWhiteSpace(Model.Director))
+                {
+                    <dt>Dirección</dt><dd>@Model.Director</dd>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Cast))
+                {
+                    <dt>Reparto</dt><dd>@Model.Cast</dd>
+                }
+                @if (Model.ReleaseDate.HasValue)
+                {
+                    <dt>Estreno</dt><dd>@Model.ReleaseDate.Value.ToString("dd 'de' MMMM 'de' yyyy")</dd>
+                }
+            </dl>
+
+            <div class="slide-actions">
+                @if (Model.IsBookable)
+                {
+                    <a class="btn" href="#horarios">🎟️ Ver horarios</a>
+                }
+                @if (trailerId != null)
+                {
+                    <a class="btn btn-light" href="#trailer">▶ Ver tráiler</a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container two-col">
+        <div>
+            <div class="panel" id="horarios">
+                @if (Model.Status == MovieStatus.ComingSoon)
+                {
+                    <h2>Próximamente en cines</h2>
+                    <p class="muted">Los horarios se publicarán cerca de la fecha de estreno.</p>
+                }
+                else if (Model.Status == MovieStatus.Finished)
+                {
+                    <h2>Fuera de cartelera</h2>
+                    <p class="muted">Esta película ya no tiene funciones.</p>
+                }
+                else
+                {
+                    <h2>Horarios</h2>
+
+                    @if (!dates.Any())
+                    {
+                        <div class="empty"><div class="big">🎬</div>No hay funciones programadas por ahora.</div>
+                    }
+                    else
+                    {
+                        <div class="date-strip" style="margin-bottom:16px">
+                            @foreach (var d in dates)
+                            {
+                                <a class="date-chip @(d == selectedDate ? "active" : "")"
+                                   asp-action="Movie" asp-route-id="@Model.Id" asp-route-date="@d.ToString("yyyy-MM-dd")" asp-route-theaterId="@theaterId" asp-fragment="horarios">
+                                    <small>@(d == DateTime.Today ? "Hoy" : d.ToString("ddd"))</small>
+                                    <strong>@d.Day</strong>
+                                    <small>@d.ToString("MMM")</small>
+                                </a>
+                            }
+                        </div>
+
+                        <div class="filter-bar">
+                            <a class="@(theaterId == null ? "active" : "")" asp-action="Movie" asp-route-id="@Model.Id" asp-route-date="@selectedDate.ToString("yyyy-MM-dd")" asp-fragment="horarios">Todos los cines</a>
+                            @foreach (var t in theaters)
+                            {
+                                <a class="@(theaterId == t.Id ? "active" : "")" asp-action="Movie" asp-route-id="@Model.Id" asp-route-date="@selectedDate.ToString("yyyy-MM-dd")" asp-route-theaterId="@t.Id" asp-fragment="horarios">@t.Name</a>
+                            }
+                        </div>
+
+                        @foreach (var t in theaters)
+                        {
+                            var list = shows.Where(s => s.TheaterId == t.Id).ToList();
+                            if (!list.Any()) continue;
+                            <div class="theater-showtimes">
+                                <h3>📍 @t.Name <small>@t.Address</small></h3>
+                                <div class="showtimes">
+                                    @foreach (var s in list)
+                                    {
+                                        <a class="time-btn" asp-controller="Booking" asp-action="Seats" asp-route-id="@s.Id">
+                                            <strong>@s.Starts.ToString("HH:mm")</strong>
+                                            <small>@s.Format · C$ @s.Price.ToString("N0")</small>
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @if (!shows.Any())
+                        {
+                            <div class="empty">No hay funciones para este filtro. Probá con otra fecha o cine.</div>
+                        }
+                    }
+                }
+            </div>
+        </div>
+
+        <aside>
+            @if (trailerId != null)
+            {
+                <div class="panel" id="trailer">
+                    <h3>Tráiler oficial</h3>
+                    <div class="trailer">
+                        <iframe src="@($"https://www.youtube-nocookie.com/embed/{trailerId}")"
+                                title="Tráiler de @Model.Title"
+                                loading="lazy"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen></iframe>
+                    </div>
+                </div>
+            }
+            <div class="panel">
+                <h3>¿Primera vez comprando en línea?</h3>
+                <ol class="muted" style="padding-left:18px;margin:0">
+                    <li>Elegí la fecha, el cine y el horario.</li>
+                    <li>Seleccioná tus butacas en el mapa de la sala.</li>
+                    <li>Agregá combos de dulcería si querés.</li>
+                    <li>Confirmá y recibí tu código de compra.</li>
+                </ol>
+            </div>
+        </aside>
+    </div>
+</section>

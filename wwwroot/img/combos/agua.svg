@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="Agua purificada">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6f1"/><stop offset="1" stop-color="#ffdcdc"/></linearGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8283f"/><stop offset=".6" stop-color="#d71e3a"/><stop offset="1" stop-color="#a8122a"/></linearGradient>
+    <linearGradient id="bottle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfeeff"/><stop offset=".5" stop-color="#eaf8ff"/><stop offset="1" stop-color="#a9dcf7"/></linearGradient>
+  </defs>
+  <rect width="320" height="240" fill="url(#bg)"/>
+  <circle cx="160" cy="132" r="96" fill="#ffffff" opacity=".55"/>
+  <ellipse cx="160" cy="212" rx="120" ry="10" fill="#c9a9a9" opacity=".35"/>
+  <g fill="#d71e3a" opacity=".18"><circle cx="34" cy="40" r="5"/><circle cx="286" cy="52" r="7"/><circle cx="270" cy="190" r="4"/><circle cx="48" cy="176" r="6"/></g>
+  <g transform="translate(160 120) scale(0.95)">
+    <rect x="-12" y="-96" width="24" height="16" rx="3" fill="#1e88e5"/>
+    <path d="M-12,-80 L12,-80 L14,-66 Q30,-56 30,-36 L30,78 Q30,88 20,88 L-20,88 Q-30,88 -30,78 L-30,-36 Q-30,-56 -14,-66 Z" fill="url(#bottle)" stroke="#8cc9ea" stroke-width="2"/>
+    <rect x="-30" y="-6" width="60" height="40" fill="#1e88e5"/>
+    <text x="0" y="20" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">AGUA</text>
+    <rect x="-22" y="-44" width="6" height="34" rx="3" fill="#ffffff" opacity=".8"/>
+    <rect x="-22" y="42" width="6" height="34" rx="3" fill="#ffffff" opacity=".8"/>
+  </g>
+</svg>

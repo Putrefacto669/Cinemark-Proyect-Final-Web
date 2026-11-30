@@ -1,0 +1,46 @@
+@model List<OrderRow>
+@{
+    ViewData["Title"] = "Mis boletos";
+}
+
+<section class="page-header">
+    <div class="container">
+        <span class="eyebrow">Mi cuenta</span>
+        <h1>Mis boletos</h1>
+        <p>Todas tus compras en CineNova.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container" style="max-width:900px">
+        @if (!Model.Any())
+        {
+            <div class="empty">
+                <div class="big">🎟️</div>
+                <p>Aún no tenés compras.</p>
+                <a class="btn" asp-action="Index">Comprar mi primer boleto</a>
+            </div>
+        }
+
+        @foreach (var row in Model)
+        {
+            bool upcoming = row.Show != null && row.Show.Starts > DateTime.Now;
+            <a class="order-card" asp-action="Ticket" asp-route-id="@row.Order.Id">
+                <img src="@(row.Movie?.PosterOrDefault ?? "/img/no-poster.svg")" alt="">
+                <div>
+                    <h3 style="margin:0 0 4px">@(row.Movie?.Title ?? "Película")</h3>
+                    <div class="muted" style="font-size:13.5px">
+                        📍 @(row.Theater?.Name ?? "-") ·
+                        🗓️ @(row.Show?.Starts.ToString("ddd dd/MM · HH:mm") ?? "-") ·
+                        💺 @string.Join(", ", row.Order.Seats)
+                    </div>
+                    <small class="muted">Código @row.Order.Id</small>
+                </div>
+                <div style="text-align:right">
+                    <span class="chip @(upcoming ? "" : "chip-gray")">@(upcoming ? "Próxima" : "Finalizada")</span>
+                    <div style="font-weight:900;color:var(--ink);margin-top:6px">C$ @row.Order.Total.ToString("N2")</div>
+                </div>
+            </a>
+        }
+    </div>
+</section>

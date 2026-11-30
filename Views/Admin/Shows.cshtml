@@ -1,0 +1,140 @@
+@using CineNova.Services
+@model List<Showtime>
+@{
+    ViewData["Title"] = "Funciones";
+    ViewData["Subtitle"] = "Horarios por cine y fecha. Las funciones automáticas se crean para los próximos 7 días.";
+    var movies = (List<Movie>)ViewBag.Movies;
+    var theaters = (List<Theater>)ViewBag.Theaters;
+    var sold = (Dictionary<int, int>)ViewBag.Sold;
+    int? theaterId = ViewBag.TheaterId;
+    int? movieId = ViewBag.MovieId;
+    DateTime date = ViewBag.Date;
+}
+
+<div class="panel" style="margin-bottom:22px">
+    <h2>Programar nueva función</h2>
+    <form method="post" asp-action="AddShow" class="inline-form">
+        <label class="field">
+            <span>Película</span>
+            <select name="movieId" required>
+                @foreach (var m in movies)
+                {
+                    <option value="@m.Id">@m.Title</option>
+                }
+            </select>
+        </label>
+        <label class="field">
+            <span>Cine</span>
+            <select name="theaterId" required>
+                @foreach (var t in theaters)
+                {
+                    <option value="@t.Id">@t.Name</option>
+                }
+            </select>
+        </label>
+        <label class="field">
+            <span>Sala</span>
+            <input name="room" value="Sala 1" maxlength="50" required>
+        </label>
+        <label class="field">
+            <span>Formato</span>
+            <select name="format">
+                @foreach (var f in ShowFormat.All)
+                {
+                    <option>@f</option>
+                }
+            </select>
+        </label>
+        <label class="field">
+            <span>Fecha y hora</span>
+            <input type="datetime-local" name="starts" required min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")">
+        </label>
+        <label class="field">
+            <span>Precio por butaca (C$)</span>
+            <input name="price" type="number" min="1" max="10000" step="0.01" value="190" required>
+        </label>
+        <div><button class="btn" type="submit">+ Agregar función</button></div>
+    </form>
+</div>
+
+<form method="get" asp-action="Shows" class="toolbar">
+    <label class="field">
+        <span>Fecha</span>
+        <input type="date" name="date" value="@date.ToString("yyyy-MM-dd")" onchange="this.form.submit()">
+    </label>
+    <label class="field">
+        <span>Cine</span>
+        <select name="theaterId" onchange="this.form.submit()">
+            <option value="">Todos</option>
+            @foreach (var t in theaters)
+            {
+                <option value="@t.Id" selected="@(theaterId == t.Id)">@t.Name</option>
+            }
+        </select>
+    </label>
+    <label class="field">
+        <span>Película</span>
+        <select name="movieId" onchange="this.form.submit()">
+            <option value="">Todas</option>
+            @foreach (var m in movies)
+            {
+                <option value="@m.Id" selected="@(movieId == m.Id)">@m.Title</option>
+            }
+        </select>
+    </label>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="empty">No hay funciones para este filtro.</div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Hora</th>
+                    <th>Película</th>
+                    <th>Cine · Sala</th>
+                    <th>Formato</th>
+                    <th class="num">Precio</th>
+                    <th>Ocupación</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    int count = sold.GetValueOrDefault(s.Id);
+                    bool past = s.Starts < DateTime.Now;
+                    <tr style="@(past ? "opacity:.55" : "")">
+                        <td><strong>@s.Starts.ToString("HH:mm")</strong>@(past ? " (pasada)" : "")</td>
+                        <td class="cell-title">@(movies.FirstOrDefault(m => m.Id == s.MovieId)?.Title ?? "-")</td>
+                        <td>@(theaters.FirstOrDefault(t => t.Id == s.TheaterId)?.Name ?? "-") · @s.Room</td>
+                        <td><span class="chip">@s.Format</span></td>
+                        <td class="num">C$ @s.Price.ToString("N2")</td>
+                        <td>
+                            <div class="occupancy">
+                                <div class="hbar-track"><span style="width:@(count * 100 / Store.Capacity)%"></span></div>
+                                <small>@count/@Store.Capacity</small>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                @if (count == 0)
+                                {
+                                    <form asp-action="DeleteShow" method="post" onsubmit="return confirm('¿Eliminar esta función?');">
+                                        <input type="hidden" name="id" value="@s.Id">
+                                        <input type="hidden" name="returnDate" value="@date.ToString("yyyy-MM-dd")">
+                                        <button class="btn-icon" title="Eliminar" type="submit">🗑️</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

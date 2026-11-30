@@ -1,0 +1,110 @@
+@model Theater
+@{
+    ViewData["Title"] = Model.Name;
+    var billboard = (List<(Movie Movie, List<Showtime> Shows)>)ViewBag.Billboard;
+    var dates = (List<DateTime>)ViewBag.Dates;
+    DateTime selectedDate = ViewBag.Date;
+    var mapQuery = Uri.EscapeDataString(Model.MapSearch);
+}
+
+<section class="theater-hero" style="background-image:url('@Model.ImageOrDefault')">
+    <div class="container">
+        <a asp-action="Index" style="color:#fff;margin-bottom:auto;padding-top:20px">← Todos los cines</a>
+        <span class="chip chip-dark" style="align-self:flex-start">📍 @Model.City</span>
+        <h1 style="margin-top:10px">@Model.Name</h1>
+        <p style="max-width:640px;margin:0">@Model.Description</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container two-col">
+        <div class="panel">
+            <h2>Cartelera</h2>
+            <div class="date-strip" style="margin-bottom:22px">
+                @foreach (var d in dates)
+                {
+                    <a class="date-chip @(d == selectedDate ? "active" : "")" asp-action="Details" asp-route-id="@Model.Id" asp-route-date="@d.ToString("yyyy-MM-dd")">
+                        <small>@(d == DateTime.Today ? "Hoy" : d.ToString("ddd"))</small>
+                        <strong>@d.Day</strong>
+                        <small>@d.ToString("MMM")</small>
+                    </a>
+                }
+            </div>
+
+            @if (!billboard.Any())
+            {
+                <div class="empty"><div class="big">🎬</div>No quedan funciones para este día. Probá con otra fecha.</div>
+            }
+
+            @foreach (var (movie, shows) in billboard)
+            {
+                <div class="billboard-row">
+                    <a asp-controller="Home" asp-action="Movie" asp-route-id="@movie.Id">
+                        <img src="@movie.PosterOrDefault" alt="Póster de @movie.Title" loading="lazy">
+                    </a>
+                    <div>
+                        <h3><a asp-controller="Home" asp-action="Movie" asp-route-id="@movie.Id">@movie.Title</a></h3>
+                        <p class="muted">
+                            @if (!string.IsNullOrWhiteSpace(movie.Rating)) { <span class="rating-badge" style="height:24px;min-width:24px">@movie.Rating</span> }
+                            @movie.Genre · @movie.DurationText
+                        </p>
+                        <div class="showtimes">
+                            @foreach (var s in shows)
+                            {
+                                <a class="time-btn" asp-controller="Booking" asp-action="Seats" asp-route-id="@s.Id">
+                                    <strong>@s.Starts.ToString("HH:mm")</strong>
+                                    <small>@s.Format · @s.Room</small>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <aside>
+            <div class="panel">
+                <h3>Información</h3>
+                <div style="display:grid;gap:12px">
+                    <div class="info-line"><span class="ic">🏢</span><span>@Model.Address</span></div>
+                    @if (!string.IsNullOrWhiteSpace(Model.Hours))
+                    {
+                        <div class="info-line"><span class="ic">🕒</span><span>@Model.Hours</span></div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.Email))
+                    {
+                        <div class="info-line"><span class="ic">✉️</span><span>@Model.Email</span></div>
+                    }
+                    <div class="info-line"><span class="ic">🎞️</span><span>@Model.Rooms salas</span></div>
+                </div>
+
+                <h4 style="margin-top:20px">Formatos</h4>
+                <div class="chips">
+                    @foreach (var f in Model.Formats)
+                    {
+                        <span class="chip">@f</span>
+                    }
+                </div>
+
+                @if (Model.Services.Any())
+                {
+                    <h4 style="margin-top:20px">Servicios</h4>
+                    <ul class="check-list">
+                        @foreach (var s in Model.Services)
+                        {
+                            <li>@s</li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            <div class="panel">
+                <h3>Cómo llegar</h3>
+                <iframe class="map" title="Mapa de @Model.Name" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                        src="https://maps.google.com/maps?q=@mapQuery&z=15&output=embed"></iframe>
+                <a class="btn btn-outline btn-block" style="margin-top:14px" target="_blank" rel="noopener"
+                   href="https://www.google.com/maps/search/?api=1&query=@mapQuery">Abrir en Google Maps ↗</a>
+            </div>
+        </aside>
+    </div>
+</section>

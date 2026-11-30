@@ -1,0 +1,27 @@
+@model Theater
+
+<article class="theater-card">
+    <div class="photo">
+        <img src="@Model.ImageOrDefault" alt="Interior de @Model.Name" loading="lazy">
+        <span class="chip">📍 @Model.City</span>
+    </div>
+    <div class="body">
+        <h3>@Model.Name</h3>
+        <div class="info-line"><span class="ic">🏢</span><span>@Model.Address</span></div>
+        @if (!string.IsNullOrWhiteSpace(Model.Hours))
+        {
+            <div class="info-line"><span class="ic">🕒</span><span>@Model.Hours</span></div>
+        }
+        <div class="chips">
+            @foreach (var f in Model.Formats)
+            {
+                <span class="chip">@f</span>
+            }
+            <span class="chip chip-gray">@Model.Rooms salas</span>
+        </div>
+        <div class="actions">
+            <a class="btn btn-sm" asp-controller="Theaters" asp-action="Details" asp-route-id="@Model.Id">Ver cartelera</a>
+            <a class="btn btn-sm btn-outline" href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString(Model.MapSearch)" target="_blank" rel="noopener">Cómo llegar ↗</a>
+        </div>
+    </div>
+</article>

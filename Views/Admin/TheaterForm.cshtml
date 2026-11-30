@@ -1,0 +1,90 @@
+@model Theater
+@{
+    bool isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? $"Editar: {Model.Name}" : "Nuevo cine";
+    ViewData["Subtitle"] = "Los cines nuevos reciben funciones automáticas de las películas en cartelera.";
+    string servicesText = ViewBag.ServicesText ?? string.Join("\n", Model.Services);
+}
+
+@section Actions {
+    <a class="btn btn-outline" asp-action="Theaters">← Volver</a>
+}
+
+<form asp-action="SaveTheater" method="post" enctype="multipart/form-data">
+    <input asp-for="Id" type="hidden">
+    <div asp-validation-summary="All" class="alert alert-error" style="display:@(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+
+    <div class="grid-2">
+        <div class="panel">
+            <h2>Datos del cine</h2>
+            <div class="form-grid">
+                <label class="field">
+                    <span>Nombre</span>
+                    <input asp-for="Name" maxlength="100" required placeholder="CineNova ...">
+                </label>
+                <label class="field">
+                    <span>Ciudad</span>
+                    <input asp-for="City" maxlength="60" required>
+                </label>
+                <label class="field full">
+                    <span>Dirección</span>
+                    <input asp-for="Address" maxlength="250" required>
+                </label>
+                <label class="field full">
+                    <span>Búsqueda en Google Maps</span>
+                    <input asp-for="MapQuery" placeholder="Ej. Metrocentro, Managua, Nicaragua">
+                </label>
+                <label class="field">
+                    <span>Horario de atención</span>
+                    <input asp-for="Hours" placeholder="Lunes a domingo · 1:00 p. m. – 11:00 p. m.">
+                </label>
+                <label class="field">
+                    <span>Correo de contacto</span>
+                    <input asp-for="Email" type="email">
+                </label>
+                <label class="field">
+                    <span>Cantidad de salas</span>
+                    <input asp-for="Rooms" type="number" min="1" max="40" required>
+                </label>
+                <label class="field full">
+                    <span>Descripción</span>
+                    <textarea asp-for="Description" rows="3"></textarea>
+                </label>
+                <div class="field full">
+                    <span>Formatos de proyección</span>
+                    <div class="checks">
+                        @foreach (var f in ShowFormat.All)
+                        {
+                            <label class="check">
+                                <input type="checkbox" name="Formats" value="@f" checked="@Model.Formats.Contains(f)"> @f
+                            </label>
+                        }
+                    </div>
+                </div>
+                <label class="field full">
+                    <span>Servicios (uno por línea)</span>
+                    <textarea name="servicesText" rows="4" placeholder="Estacionamiento&#10;Accesibilidad">@servicesText</textarea>
+                </label>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Fotografía</h2>
+            <img class="image-preview" src="@Model.ImageOrDefault" alt="Foto actual">
+            <label class="field" style="margin-top:12px">
+                <span>Foto (archivo)</span>
+                <input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <label class="field" style="margin-top:10px">
+                <span>o URL de la foto</span>
+                <input asp-for="Image" placeholder="https://...">
+            </label>
+            <p class="muted" style="font-size:13px;margin-top:14px">JPG, PNG o WebP de hasta 5 MB.</p>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button class="btn" type="submit">💾 Guardar cine</button>
+        <a class="btn btn-outline" asp-action="Theaters">Cancelar</a>
+    </div>
+</form>

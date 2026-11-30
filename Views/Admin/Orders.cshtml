@@ -1,0 +1,20 @@
+@model List<OrderRow>
+@{
+    ViewData["Title"] = "Compras";
+    ViewData["Subtitle"] = $"{Model.Count} compras · C$ {Model.Sum(r => r.Order.Total):N2} en total";
+    string? query = ViewBag.Query;
+}
+
+<form method="get" asp-action="Orders" class="toolbar">
+    <label class="field" style="flex:1;max-width:420px">
+        <span>Buscar</span>
+        <input name="q" value="@query" placeholder="Código, cliente, correo o película">
+    </label>
+    <button class="btn" type="submit">Buscar</button>
+    @if (!string.IsNullOrEmpty(query))
+    {
+        <a class="btn btn-outline" asp-action="Orders">Limpiar</a>
+    }
+</form>
+
+<partial name="_OrdersTable" model="Model" />

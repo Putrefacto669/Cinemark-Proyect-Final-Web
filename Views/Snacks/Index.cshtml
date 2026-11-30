@@ -1,0 +1,54 @@
+@model List<Snack>
+@{
+    ViewData["Title"] = "Dulcería";
+    var categories = SnackCategory.All.Where(c => Model.Any(s => s.Category == c)).ToList();
+}
+
+<section class="page-header">
+    <div class="container">
+        <span class="eyebrow">Dulcería CineNova</span>
+        <h1>Combos y antojos</h1>
+        <p>Agregá tus productos favoritos al comprar tus boletos y retiralos en la sala sin hacer fila.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="filter-bar" data-filter=".snack-card">
+            <button type="button" class="active" data-category="all">Todo</button>
+            @foreach (var c in categories)
+            {
+                <button type="button" data-category="@c">@c</button>
+            }
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="snack-grid">
+                @foreach (var s in Model.OrderBy(s => Array.IndexOf(SnackCategory.All, s.Category)))
+                {
+                    <article class="snack-card" data-category="@s.Category">
+                        <img src="@s.ImageOrDefault" alt="@s.Name" loading="lazy">
+                        <div class="body">
+                            <span class="chip" style="align-self:flex-start">@s.Category</span>
+                            <h3>@s.Name</h3>
+                            <p>@s.Description</p>
+                            <div class="price">C$ @s.Price.ToString("N2")</div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty"><div class="big">🍿</div>La dulcería no tiene productos disponibles.</div>
+        }
+
+        <div class="promo red" style="margin-top:40px">
+            <h3>¿Listo para tu función?</h3>
+            <p>Elegí tu película y en el paso 3 agregá los combos que quieras.</p>
+            <a class="btn btn-light" asp-controller="Booking" asp-action="Index">Comprar boletos</a>
+            <div class="big">🍿</div>
+        </div>
+    </div>
+</section>

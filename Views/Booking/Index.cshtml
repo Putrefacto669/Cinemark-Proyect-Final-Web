@@ -1,0 +1,106 @@
+@model BookingSearchViewModel
+@{
+    ViewData["Title"] = "Comprar boletos";
+}
+
+<partial name="_Steps" model="1" />
+
+<section class="section" style="padding-top:36px">
+    <div class="container">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">Paso 1 · Elegí tu función</span>
+                <h1 style="margin:0">Cartelera y horarios</h1>
+            </div>
+        </div>
+
+        <form method="get" asp-action="Index" class="panel" style="margin-bottom:24px">
+            <div class="search-bar">
+                <label class="field">
+                    <span>Cine</span>
+                    <select name="theaterId" onchange="this.form.submit()">
+                        <option value="">Todos los cines</option>
+                        @foreach (var t in Model.Theaters)
+                        {
+                            <option value="@t.Id" selected="@(Model.TheaterId == t.Id)">@t.Name</option>
+                        }
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Película</span>
+                    <select name="movieId" onchange="this.form.submit()">
+                        <option value="">Todas las películas</option>
+                        @foreach (var m in Model.Movies)
+                        {
+                            <option value="@m.Id" selected="@(Model.MovieId == m.Id)">@m.Title</option>
+                        }
+                    </select>
+                </label>
+                <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")">
+                <button class="btn" type="submit">Buscar</button>
+            </div>
+
+            <div class="date-strip">
+                @foreach (var d in Model.Dates)
+                {
+                    <a class="date-chip @(d == Model.Date ? "active" : "")"
+                       asp-action="Index" asp-route-theaterId="@Model.TheaterId" asp-route-movieId="@Model.MovieId" asp-route-date="@d.ToString("yyyy-MM-dd")">
+                        <small>@(d == DateTime.Today ? "Hoy" : d.ToString("ddd"))</small>
+                        <strong>@d.Day</strong>
+                        <small>@d.ToString("MMM")</small>
+                    </a>
+                }
+            </div>
+        </form>
+
+        @if (!Model.Results.Any())
+        {
+            <div class="empty">
+                <div class="big">🎬</div>
+                <p>No hay funciones disponibles con estos filtros.</p>
+                <a class="btn btn-outline" asp-action="Index">Ver todas las funciones de hoy</a>
+            </div>
+        }
+
+        @foreach (var (movie, theaters) in Model.Results)
+        {
+            <article class="result-card">
+                <a asp-controller="Home" asp-action="Movie" asp-route-id="@movie.Id">
+                    <img class="poster-sm" src="@movie.PosterOrDefault" alt="Póster de @movie.Title" loading="lazy">
+                </a>
+                <div>
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                        @if (!string.IsNullOrWhiteSpace(movie.Rating))
+                        {
+                            <span class="rating-badge">@movie.Rating</span>
+                        }
+                        @if (movie.Status == MovieStatus.Premiere)
+                        {
+                            <span class="chip">Estreno</span>
+                        }
+                    </div>
+                    <h2 style="margin:8px 0 2px;font-size:24px">
+                        <a asp-controller="Home" asp-action="Movie" asp-route-id="@movie.Id">@movie.Title</a>
+                    </h2>
+                    <p class="muted">@movie.Genre · @movie.DurationText</p>
+
+                    @foreach (var (theater, shows) in theaters)
+                    {
+                        <div class="theater-showtimes">
+                            <h3 style="font-size:15px">📍 @theater.Name <small>@theater.City</small></h3>
+                            <div class="showtimes">
+                                @foreach (var s in shows)
+                                {
+                                    <a class="time-btn" asp-action="Seats" asp-route-id="@s.Id">
+                                        <strong>@s.Starts.ToString("HH:mm")</strong>
+                                        <small>@s.Format · C$ @s.Price.ToString("N0")</small>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+</section>

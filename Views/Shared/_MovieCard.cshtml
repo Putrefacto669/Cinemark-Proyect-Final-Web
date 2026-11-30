@@ -1,0 +1,30 @@
+@model Movie
+
+<article class="movie-card">
+    <a asp-controller="Home" asp-action="Movie" asp-route-id="@Model.Id" class="poster">
+        <img src="@Model.PosterOrDefault" alt="Póster de @Model.Title" loading="lazy">
+        @if (!string.IsNullOrWhiteSpace(Model.Rating))
+        {
+            <span class="rating-badge" title="Clasificación">@Model.Rating</span>
+        }
+        @if (Model.Status == MovieStatus.Premiere || Model.Status == MovieStatus.ComingSoon)
+        {
+            <span class="status">@Model.Status</span>
+        }
+        <span class="poster-overlay">
+            @if (Model.IsBookable)
+            {
+                <span class="btn btn-sm btn-block">Comprar boletos</span>
+            }
+            <span class="btn btn-sm btn-light btn-block">Ver detalles</span>
+        </span>
+    </a>
+    <h3><a asp-controller="Home" asp-action="Movie" asp-route-id="@Model.Id">@Model.Title</a></h3>
+    <div class="meta">
+        @Model.Genre · @Model.DurationText
+        @if (Model.Status == MovieStatus.ComingSoon && Model.ReleaseDate.HasValue)
+        {
+            <br><strong>Estreno: @Model.ReleaseDate.Value.ToString("dd 'de' MMMM")</strong>
+        }
+    </div>
+</article>

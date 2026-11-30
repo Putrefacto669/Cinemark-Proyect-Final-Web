@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0d14"/><stop offset="1" stop-color="#14161f"/></linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g)"/>
+  <rect x="140" y="60" width="520" height="190" rx="8" fill="#ffffff" opacity=".9"/>
+  <g fill="#d71e3a">
+    <rect x="80" y="300" width="640" height="26" rx="13" opacity=".9"/>
+    <rect x="60" y="350" width="680" height="28" rx="14" opacity=".75"/>
+    <rect x="40" y="400" width="720" height="30" rx="15" opacity=".6"/>
+  </g>
+  <text x="400" y="170" font-family="Arial, sans-serif" font-size="38" font-weight="800" fill="#d71e3a" text-anchor="middle">✦ CINENOVA</text>
+</svg>

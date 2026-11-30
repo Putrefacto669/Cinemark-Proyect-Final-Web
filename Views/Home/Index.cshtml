@@ -1,0 +1,280 @@
+@model List<Movie>
+@{
+    var featured = (List<Movie>)ViewBag.Featured;
+    var theaters = (List<Theater>)ViewBag.Theaters;
+    var combos = (List<Snack>)ViewBag.Combos;
+    var dates = (List<DateTime>)ViewBag.Dates;
+    var showing = Model.Where(m => m.IsBookable).OrderByDescending(m => m.Status == MovieStatus.Premiere).ToList();
+    var comingSoon = Model.Where(m => m.Status == MovieStatus.ComingSoon).ToList();
+}
+
+@* ===================== Carrusel de estrenos ===================== *@
+<section class="hero-slider" data-slider aria-label="Películas destacadas">
+    @for (int i = 0; i < featured.Count; i++)
+    {
+        var m = featured[i];
+        <div class="slide @(i == 0 ? "active" : "")" style="background-image:url('@m.BackdropOrPoster')">
+            <div class="container">
+                <div class="slide-content">
+                    <span class="chip">@m.Status</span>
+                    <h1>@m.Title</h1>
+                    <div class="slide-meta">
+                        @if (!string.IsNullOrWhiteSpace(m.Rating))
+                        {
+                            <span class="rating-badge">@m.Rating</span>
+                        }
+                        <span>@m.Genre</span>
+                        <span>·</span>
+                        <span>@m.DurationText</span>
+                    </div>
+                    <p>@m.Synopsis</p>
+                    <div class="slide-actions">
+                        <a class="btn" asp-controller="Booking" asp-action="Index" asp-route-movieId="@m.Id">🎟️ Comprar boletos</a>
+                        <a class="btn btn-light" asp-action="Movie" asp-route-id="@m.Id">Ver detalles</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (featured.Count > 1)
+    {
+        <button class="slider-arrow prev" type="button" aria-label="Anterior">‹</button>
+        <button class="slider-arrow next" type="button" aria-label="Siguiente">›</button>
+        <div class="slider-dots">
+            @for (int i = 0; i < featured.Count; i++)
+            {
+                <button type="button" class="@(i == 0 ? "active" : "")" aria-label="Ver @featured[i].Title"></button>
+            }
+        </div>
+    }
+</section>
+
+@* ===================== Compra rápida ===================== *@
+<section class="container quickbuy" aria-label="Compra rápida">
+    <form method="get" asp-controller="Booking" asp-action="Index">
+        <div class="quickbuy-title"><span>🎟️</span>Compra<br>rápida</div>
+        <label class="field">
+            <span>Cine</span>
+            <select name="theaterId">
+                <option value="">Todos los cines</option>
+                @foreach (var t in theaters)
+                {
+                    <option value="@t.Id">@t.Name</option>
+                }
+            </select>
+        </label>
+        <label class="field">
+            <span>Película</span>
+            <select name="movieId">
+                <option value="">Todas las películas</option>
+                @foreach (var m in showing)
+                {
+                    <option value="@m.Id">@m.Title</option>
+                }
+            </select>
+        </label>
+        <label class="field">
+            <span>Fecha</span>
+            <select name="date">
+                @foreach (var d in dates)
+                {
+                    <option value="@d.ToString("yyyy-MM-dd")">@(d == DateTime.Today ? "Hoy" : d == DateTime.Today.AddDays(1) ? "Mañana" : d.ToString("dddd dd/MM"))</option>
+                }
+            </select>
+        </label>
+        <button class="btn" type="submit">Ver horarios</button>
+    </form>
+</section>
+
+@* ===================== Cartelera ===================== *@
+<section class="section" id="cartelera">
+    <div class="container">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">Cartelera</span>
+                <h2>¿Qué vas a ver hoy?</h2>
+            </div>
+            <div class="tabs" role="tablist" data-tabs>
+                <button type="button" class="active" role="tab" aria-selected="true" data-tab="tab-showing">En cartelera</button>
+                <button type="button" role="tab" aria-selected="false" data-tab="tab-soon">Próximamente</button>
+            </div>
+        </div>
+
+        <div id="tab-showing" class="tab-panel" role="tabpanel">
+            @if (showing.Any())
+            {
+                <div class="movie-grid">
+                    @foreach (var m in showing)
+                    {
+                        <partial name="_MovieCard" model="m" />
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty"><div class="big">🎬</div>Pronto anunciaremos nuevas películas.</div>
+            }
+        </div>
+
+        <div id="tab-soon" class="tab-panel" role="tabpanel" hidden>
+            @if (comingSoon.Any())
+            {
+                <div class="movie-grid">
+                    @foreach (var m in comingSoon)
+                    {
+                        <partial name="_MovieCard" model="m" />
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty"><div class="big">🍿</div>No hay estrenos anunciados por ahora. ¡Volvé pronto!</div>
+            }
+        </div>
+
+        <p style="margin-top:28px;text-align:center">
+            <a class="btn btn-outline" asp-controller="Booking" asp-action="Index">Ver todos los horarios →</a>
+        </p>
+    </div>
+</section>
+
+@* ===================== Experiencias ===================== *@
+<section class="section experiences">
+    <div class="container">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">Experiencias</span>
+                <h2>Elegí cómo vivir tu película</h2>
+            </div>
+        </div>
+        <div class="experience-grid">
+            <div class="experience">
+                <div class="icon">2D</div>
+                <h3>Tradicional</h3>
+                <p>Imagen digital nítida y sonido de alta fidelidad al mejor precio.</p>
+            </div>
+            <div class="experience">
+                <div class="icon">3D</div>
+                <h3>Tercera dimensión</h3>
+                <p>Sentí la acción saliendo de la pantalla con lentes 3D incluidos.</p>
+            </div>
+            <div class="experience">
+                <div class="icon">VIP</div>
+                <h3>Nova VIP</h3>
+                <p>Butacas reclinables de cuero, mesa individual y servicio a la sala.</p>
+            </div>
+            <div class="experience">
+                <div class="icon">MAX</div>
+                <h3>Nova MAX</h3>
+                <p>Nuestra pantalla más grande con sonido envolvente de última generación.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* ===================== Cines ===================== *@
+<section class="section" id="cines">
+    <div class="container">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">Nuestros cines</span>
+                <h2>Encontrá tu CineNova más cercano</h2>
+            </div>
+            <a class="link-arrow" asp-controller="Theaters" asp-action="Index">Ver todos los cines →</a>
+        </div>
+        <div class="theater-grid">
+            @foreach (var t in theaters)
+            {
+                <partial name="_TheaterCard" model="t" />
+            }
+        </div>
+    </div>
+</section>
+
+@* ===================== Dulcería ===================== *@
+@if (combos.Any())
+{
+    <section class="section snack-band">
+        <div class="container">
+            <div class="section-title">
+                <div>
+                    <span class="eyebrow">Dulcería</span>
+                    <h2>Combos para disfrutar en grande</h2>
+                    <p>Agregalos al comprar tus boletos y retiralos sin hacer fila.</p>
+                </div>
+                <a class="btn btn-light" asp-controller="Snacks" asp-action="Index">Ver menú completo →</a>
+            </div>
+            <div class="snack-grid">
+                @foreach (var s in combos)
+                {
+                    <article class="snack-card">
+                        <img src="@s.ImageOrDefault" alt="@s.Name" loading="lazy">
+                        <div class="body">
+                            <h3>@s.Name</h3>
+                            <p>@s.Description</p>
+                            <div class="price">C$ @s.Price.ToString("N2")</div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@* ===================== Sobre CineNova ===================== *@
+<section class="section" id="nosotros">
+    <div class="container about">
+        <div>
+            <span class="eyebrow">Sobre CineNova</span>
+            <h2>Más que una película, una experiencia</h2>
+            <p>CineNova nació con una idea sencilla: que ir al cine vuelva a ser un plan especial. Por eso combinamos los últimos estrenos con salas cómodas, tecnología de proyección moderna y una dulcería pensada para compartir.</p>
+            <ul class="check-list">
+                <li>Compra de boletos en línea y elección de butaca.</li>
+                <li>Salas 2D, 3D, Nova VIP y Nova MAX.</li>
+                <li>Accesibilidad para personas con movilidad reducida.</li>
+                <li>Promociones exclusivas para clientes registrados.</li>
+            </ul>
+        </div>
+        <div class="stats">
+            <div class="stat"><strong>@theaters.Count</strong><span>Cines</span></div>
+            <div class="stat"><strong>@ViewBag.TotalRooms</strong><span>Salas</span></div>
+            <div class="stat"><strong>@ViewBag.Cities</strong><span>Ciudades</span></div>
+            <div class="stat"><strong>@showing.Count</strong><span>Películas en cartelera</span></div>
+        </div>
+    </div>
+</section>
+
+@* ===================== Promociones ===================== *@
+<section class="section" id="promociones" style="padding-top:0">
+    <div class="container">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">Promociones</span>
+                <h2>Ofertas exclusivas</h2>
+            </div>
+        </div>
+        <div class="promo-grid">
+            <div class="promo red">
+                <h3>10% de descuento en tu compra</h3>
+                <p>Ingresá este cupón al confirmar tus boletos y combos:</p>
+                <div class="code">@CineNova.Services.Store.CouponCode</div>
+                <div><a class="btn btn-light" asp-controller="Booking" asp-action="Index">Comprar ahora</a></div>
+                <div class="big">🎟️</div>
+            </div>
+            <div class="promo">
+                <h3>Creá tu cuenta</h3>
+                <p>Guardá tus boletos, consultá tu historial y comprá más rápido la próxima vez.</p>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="btn" asp-controller="Booking" asp-action="History">Ver mis boletos</a>
+                }
+                else
+                {
+                    <a class="btn" asp-controller="Account" asp-action="Register">Registrarme gratis</a>
+                }
+                <div class="big">⭐</div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,76 @@
+@{
+    string action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string Active(params string[] actions) => actions.Contains(action) ? "active" : "";
+}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>@(ViewData["Title"] ?? "Administración") | CineNova Admin</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23d71e3a'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white'>✦</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true">
+</head>
+<body class="admin-body">
+    <aside class="sidebar" id="sidebar">
+        <a class="logo" asp-controller="Admin" asp-action="Index">
+            <span class="logo-mark">✦</span><span>CINE<b>NOVA</b></span>
+        </a>
+        <button class="admin-toggle" type="button" aria-label="Abrir menú"
+                onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+        <div class="sidebar-label">General</div>
+        <nav aria-label="Administración">
+            <a class="@Active("Index")" asp-action="Index"><span class="ic">📊</span>Dashboard</a>
+            <a class="@Active("Orders")" asp-action="Orders"><span class="ic">🧾</span>Compras</a>
+            <a class="@Active("Users")" asp-action="Users"><span class="ic">👥</span>Usuarios</a>
+        </nav>
+
+        <div class="sidebar-label">Contenido</div>
+        <nav aria-label="Contenido">
+            <a class="@Active("Movies", "MovieForm", "SaveMovie")" asp-action="Movies"><span class="ic">🎬</span>Películas</a>
+            <a class="@Active("Shows")" asp-action="Shows"><span class="ic">🕒</span>Funciones</a>
+            <a class="@Active("Theaters", "TheaterForm", "SaveTheater")" asp-action="Theaters"><span class="ic">📍</span>Cines</a>
+            <a class="@Active("Snacks", "SnackForm", "SaveSnack")" asp-action="Snacks"><span class="ic">🍿</span>Dulcería</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div>Sesión: <strong style="color:#fff">@User.Identity?.Name</strong></div>
+            <a asp-controller="Home" asp-action="Index">↗ Ver sitio público</a>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit">↩ Cerrar sesión</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-top">
+            <div>
+                <h1>@ViewData["Title"]</h1>
+                @if (ViewData["Subtitle"] != null)
+                {
+                    <p>@ViewData["Subtitle"]</p>
+                }
+            </div>
+            @await RenderSectionAsync("Actions", required: false)
+        </div>
+
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success">✓ @TempData["Message"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-error">⚠ @TempData["Error"]</div>
+        }
+
+        @RenderBody()
+    </main>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

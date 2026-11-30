@@ -1,0 +1,43 @@
+@{
+    ViewData["Title"] = "Crear cuenta";
+}
+
+<div class="container">
+    <section class="auth">
+        <div class="auth-art">
+            <span class="eyebrow">Unite a CineNova</span>
+            <h2>Comprá más rápido y guardá tus boletos</h2>
+            <ul class="check-list" style="color:#e9eaf0">
+                <li>Elegí tu butaca desde casa.</li>
+                <li>Historial de todas tus compras.</li>
+                <li>Promociones para clientes registrados.</li>
+            </ul>
+        </div>
+
+        <div class="auth-form">
+            <h1>Crear cuenta</h1>
+            <p class="muted">¿Ya tenés cuenta? <a class="link-arrow" asp-action="Login">Iniciá sesión</a></p>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-error">@ViewBag.Error</div>
+            }
+
+            <form method="post" asp-action="Register">
+                <label class="field">
+                    <span>Nombre completo</span>
+                    <input name="name" required maxlength="100" autocomplete="name">
+                </label>
+                <label class="field">
+                    <span>Correo electrónico</span>
+                    <input name="email" type="email" required autocomplete="email" placeholder="tu@correo.com">
+                </label>
+                <label class="field">
+                    <span>Contraseña (mínimo 8 caracteres)</span>
+                    <input name="password" type="password" minlength="8" required autocomplete="new-password">
+                </label>
+                <button class="btn btn-block">Crear mi cuenta</button>
+            </form>
+        </div>
+    </section>
+</div>

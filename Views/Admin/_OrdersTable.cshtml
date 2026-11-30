@@ -1,0 +1,50 @@
+@model List<OrderRow>
+
+@if (!Model.Any())
+{
+    <div class="empty">Todavía no hay compras.</div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Película</th>
+                    <th>Función</th>
+                    <th>Butacas</th>
+                    <th class="num">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    <tr>
+                        <td><strong>@row.Order.Id</strong></td>
+                        <td>@row.Order.Created.ToString("dd/MM/yy HH:mm")</td>
+                        <td>
+                            <div class="cell-title">@(row.User?.Name ?? "Usuario eliminado")</div>
+                            <small class="muted">@row.User?.Email</small>
+                        </td>
+                        <td>@(row.Movie?.Title ?? "-")</td>
+                        <td>
+                            @(row.Theater?.Name ?? "-")<br>
+                            <small class="muted">@row.Show?.Starts.ToString("dd/MM HH:mm") · @row.Show?.Format</small>
+                        </td>
+                        <td>@string.Join(", ", row.Order.Seats)</td>
+                        <td class="num">
+                            <strong>C$ @row.Order.Total.ToString("N2")</strong>
+                            @if (!string.IsNullOrEmpty(row.Order.Coupon))
+                            {
+                                <br><span class="chip">@row.Order.Coupon</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

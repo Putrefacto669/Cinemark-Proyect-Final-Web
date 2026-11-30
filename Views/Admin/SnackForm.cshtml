@@ -1,0 +1,87 @@
+@model Snack
+@{
+    bool isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? $"Editar: {Model.Name}" : "Nuevo producto";
+    var assets = new[] { "palomitas", "refresco", "nachos", "hot-dog", "dulces", "agua", "combo-individual", "combo-pareja", "combo-familiar" };
+}
+
+@section Actions {
+    <a class="btn btn-outline" asp-action="Snacks">← Volver</a>
+}
+
+<form asp-action="SaveSnack" method="post" enctype="multipart/form-data">
+    <input asp-for="Id" type="hidden">
+    <div asp-validation-summary="All" class="alert alert-error" style="display:@(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+
+    <div class="grid-2">
+        <div class="panel">
+            <h2>Datos del producto</h2>
+            <div class="form-grid">
+                <label class="field full">
+                    <span>Nombre</span>
+                    <input asp-for="Name" maxlength="80" required>
+                </label>
+                <label class="field">
+                    <span>Categoría</span>
+                    <select asp-for="Category" asp-items="@(new SelectList(SnackCategory.All))"></select>
+                </label>
+                <label class="field">
+                    <span>Precio (C$)</span>
+                    <input asp-for="Price" type="number" min="1" max="10000" step="0.01" required>
+                </label>
+                <label class="field">
+                    <span>Emoji (para el comprobante)</span>
+                    <input asp-for="Emoji" maxlength="8">
+                </label>
+                <label class="field" style="align-self:end">
+                    <span>Disponibilidad</span>
+                    <span class="check"><input asp-for="Active"> Disponible para la venta</span>
+                </label>
+                <label class="field full">
+                    <span>Descripción</span>
+                    <textarea asp-for="Description" rows="3" placeholder="Qué incluye el producto o combo"></textarea>
+                </label>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Imagen</h2>
+            <img class="image-preview" id="snack-preview" src="@Model.ImageOrDefault" alt="Imagen actual">
+            <label class="field" style="margin-top:12px">
+                <span>Subir imagen (archivo)</span>
+                <input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <label class="field" style="margin-top:10px">
+                <span>o URL / imagen del sitio</span>
+                <input asp-for="Image" id="snack-image" placeholder="/img/combos/palomitas.svg o https://...">
+            </label>
+            <span class="field" style="margin-top:12px"><span>Ilustraciones incluidas</span></span>
+            <div class="checks">
+                @foreach (var a in assets)
+                {
+                    var path = $"/img/combos/{a}.svg";
+                    <button type="button" class="check" data-asset="@path" title="Usar @a">
+                        <img src="@path" alt="@a" style="width:56px;height:42px;object-fit:cover;border-radius:6px">
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button class="btn" type="submit">💾 Guardar producto</button>
+        <a class="btn btn-outline" asp-action="Snacks">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        // Al elegir una ilustración se completa el campo de imagen y se actualiza la vista previa.
+        document.querySelectorAll('[data-asset]').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelector('#snack-image').value = button.dataset.asset;
+                document.querySelector('#snack-preview').src = button.dataset.asset;
+            });
+        });
+    </script>
+}

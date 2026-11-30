@@ -1,0 +1,65 @@
+@model Order
+@{
+    var show = (Showtime)ViewBag.Show;
+    var movie = (Movie)ViewBag.Movie;
+    var theater = (Theater)ViewBag.Theater;
+    var snacks = (List<Snack>)ViewBag.Snacks;
+    ViewData["Title"] = $"Boleto {Model.Id}";
+}
+
+<partial name="_Steps" model="5" />
+
+<section class="section" style="padding-top:36px">
+    <div class="container">
+        <div style="text-align:center;margin-bottom:28px">
+            <div style="font-size:52px">🎉</div>
+            <h1>¡Compra confirmada!</h1>
+            <p class="muted">Presentá este código en la entrada de la sala. ¡Disfrutá la función!</p>
+        </div>
+
+        <div class="ticket">
+            <div class="ticket-main">
+                <img src="@movie.PosterOrDefault" alt="Póster de @movie.Title">
+                <div>
+                    <span class="chip">@show.Format</span>
+                    <h2 style="margin:10px 0 4px">@movie.Title</h2>
+                    <p class="muted" style="margin:0">@movie.Genre · @movie.DurationText</p>
+
+                    <div class="ticket-data">
+                        <div><small>Cine</small><strong>@theater.Name</strong></div>
+                        <div><small>Sala</small><strong>@show.Room</strong></div>
+                        <div><small>Fecha</small><strong>@show.Starts.ToString("dddd dd/MM/yyyy")</strong></div>
+                        <div><small>Hora</small><strong>@show.Starts.ToString("HH:mm")</strong></div>
+                        <div style="grid-column:1/-1"><small>Butacas (@Model.Seats.Count)</small><strong>@string.Join(", ", Model.Seats)</strong></div>
+                        @if (Model.Snacks.Any(x => x.Value > 0))
+                        {
+                            <div style="grid-column:1/-1">
+                                <small>Dulcería</small>
+                                <strong>
+                                    @string.Join(" · ", Model.Snacks.Where(x => x.Value > 0).Select(x => $"{x.Value} × {snacks.FirstOrDefault(s => s.Id == x.Key)?.Name ?? "Producto"}"))
+                                </strong>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="ticket-stub">
+                <small style="letter-spacing:.1em;font-weight:700">CÓDIGO</small>
+                <div class="ticket-code">@Model.Id</div>
+                <div class="barcode" aria-hidden="true"></div>
+                <div style="font-size:24px;font-weight:900">C$ @Model.Total.ToString("N2")</div>
+                @if (!string.IsNullOrEmpty(Model.Coupon))
+                {
+                    <small>Cupón @Model.Coupon aplicado</small>
+                }
+            </div>
+        </div>
+
+        <p class="muted" style="text-align:center;margin-top:20px;font-size:13px">Comprobante de demostración, no válido en salas reales.</p>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+            <a class="btn" asp-action="History">Ver mis boletos</a>
+            <a class="btn btn-outline" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+        </div>
+    </div>
+</section>

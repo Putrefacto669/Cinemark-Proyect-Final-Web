@@ -1,0 +1,51 @@
+@model List<Snack>
+@{
+    ViewData["Title"] = "Dulcería";
+    ViewData["Subtitle"] = "Combos y productos que se ofrecen en el paso 3 de la compra.";
+    var sold = (Dictionary<int, int>)ViewBag.Sold;
+}
+
+@section Actions {
+    <a class="btn" asp-action="SnackForm">+ Nuevo producto</a>
+}
+
+<div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th class="num">Precio</th>
+                <th class="num">Vendidos</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr style="@(s.Active ? "" : "opacity:.6")">
+                    <td><img class="thumb-wide" src="@s.ImageOrDefault" alt=""></td>
+                    <td>
+                        <div class="cell-title">@s.Emoji @s.Name</div>
+                        <small class="muted">@s.Description</small>
+                    </td>
+                    <td><span class="chip chip-gray">@s.Category</span></td>
+                    <td class="num">C$ @s.Price.ToString("N2")</td>
+                    <td class="num">@sold.GetValueOrDefault(s.Id)</td>
+                    <td><span class="chip @(s.Active ? "" : "chip-gray")">@(s.Active ? "Activo" : "Inactivo")</span></td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn-icon" title="Editar" asp-action="SnackForm" asp-route-id="@s.Id">✏️</a>
+                            <form asp-action="DeleteSnack" method="post" onsubmit="return confirm('¿Eliminar este producto? Si ya tiene ventas, solo se desactivará.');">
+                                <input type="hidden" name="id" value="@s.Id">
+                                <button class="btn-icon" title="Eliminar" type="submit">🗑️</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

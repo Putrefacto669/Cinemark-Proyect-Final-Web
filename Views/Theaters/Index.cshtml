@@ -1,0 +1,40 @@
+@model List<Theater>
+@{
+    ViewData["Title"] = "Nuestros cines";
+    var cities = (List<string>)ViewBag.Cities;
+    string? city = ViewBag.City;
+}
+
+<section class="page-header">
+    <div class="container">
+        <span class="eyebrow">Ubicaciones</span>
+        <h1>Nuestros cines</h1>
+        <p>Encontrá el CineNova más cercano, consultá su cartelera y cómo llegar.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="filter-bar">
+            <a class="@(city == null ? "active" : "")" asp-action="Index">Todas las ciudades</a>
+            @foreach (var c in cities)
+            {
+                <a class="@(city == c ? "active" : "")" asp-action="Index" asp-route-city="@c">@c</a>
+            }
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="theater-grid">
+                @foreach (var t in Model)
+                {
+                    <partial name="_TheaterCard" model="t" />
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty"><div class="big">📍</div>No hay cines en esta ciudad.</div>
+        }
+    </div>
+</section>

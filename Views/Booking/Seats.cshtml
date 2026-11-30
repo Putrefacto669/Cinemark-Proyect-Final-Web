@@ -1,0 +1,144 @@
+@using System.Globalization
+@using CineNova.Services
+@model Showtime
+@{
+    var movie = (Movie)ViewBag.Movie;
+    var theater = (Theater)ViewBag.Theater;
+    var taken = (HashSet<string>)ViewBag.Taken;
+    var snacks = (List<Snack>)ViewBag.Snacks;
+    int available = Store.Capacity - taken.Count;
+    ViewData["Title"] = $"Butacas · {movie.Title}";
+}
+
+<partial name="_Steps" model="2" />
+
+<section class="section" style="padding-top:32px">
+    <div class="container">
+        <a class="link-arrow" asp-action="Index" asp-route-movieId="@movie.Id" asp-route-date="@Model.Starts.ToString("yyyy-MM-dd")">← Cambiar función</a>
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-error" style="margin-top:16px">@TempData["Error"]</div>
+        }
+
+        <form method="post" asp-action="Buy" id="booking-form"
+              data-seat-price="@Model.Price.ToString(CultureInfo.InvariantCulture)"
+              data-max-seats="@Store.MaxSeatsPerOrder"
+              data-coupon="@Store.CouponCode"
+              data-discount="@Store.CouponDiscount.ToString(CultureInfo.InvariantCulture)">
+            <input type="hidden" name="showId" value="@Model.Id">
+            <input type="hidden" name="seats" id="selectedSeats">
+
+            <div class="booking-layout" style="margin-top:16px">
+                <div>
+                    @* -------- Paso 2: butacas -------- *@
+                    <div class="panel">
+                        <div class="section-title" style="margin-bottom:10px">
+                            <div>
+                                <span class="eyebrow">Paso 2</span>
+                                <h2 style="margin:0">Elegí tus butacas</h2>
+                            </div>
+                            <span class="chip chip-gray">@available de @Store.Capacity disponibles</span>
+                        </div>
+
+                        <div class="screen">PANTALLA</div>
+                        <div class="seat-map" role="group" aria-label="Mapa de butacas">
+                            @foreach (char row in Store.SeatRows)
+                            {
+                                <div class="seat-row">
+                                    <span class="row-label">@row</span>
+                                    @for (int n = 1; n <= Store.SeatsPerRow; n++)
+                                    {
+                                        var seat = $"{row}{n}";
+                                        bool isTaken = taken.Contains(seat);
+                                        if (n == Store.SeatsPerRow / 2 + 1)
+                                        {
+                                            <span class="aisle"></span>
+                                        }
+                                        <button type="button"
+                                                class="seat @(isTaken ? "taken" : "")"
+                                                data-seat="@seat"
+                                                aria-pressed="false"
+                                                aria-label="@(isTaken ? $"Butaca {seat}, ocupada" : $"Butaca {seat}")"
+                                                disabled="@isTaken">@n</button>
+                                    }
+                                    <span class="row-label">@row</span>
+                                </div>
+                            }
+                        </div>
+                        <div class="legend">
+                            <span><i></i>Disponible</span>
+                            <span><i class="sel"></i>Tu selección</span>
+                            <span><i class="occ"></i>Ocupada</span>
+                            <span>Máximo @Store.MaxSeatsPerOrder por compra</span>
+                        </div>
+                    </div>
+
+                    @* -------- Paso 3: dulcería -------- *@
+                    @if (snacks.Any())
+                    {
+                        <div class="panel">
+                            <span class="eyebrow">Paso 3 · Opcional</span>
+                            <h2>Agregá dulcería</h2>
+                            @foreach (var s in snacks.OrderBy(s => Array.IndexOf(SnackCategory.All, s.Category)))
+                            {
+                                <div class="snack-row">
+                                    <img src="@s.ImageOrDefault" alt="@s.Name" loading="lazy">
+                                    <div>
+                                        <h4>@s.Name</h4>
+                                        <p>@s.Description</p>
+                                        <strong style="color:var(--red)">C$ @s.Price.ToString("N2")</strong>
+                                    </div>
+                                    <div class="stepper">
+                                        <button type="button" data-step="-1" aria-label="Quitar @s.Name">−</button>
+                                        <input type="number" class="qty" name="snack@(s.Id)" value="0" min="0" max="@Store.MaxSnackQuantity"
+                                               data-price="@s.Price.ToString(CultureInfo.InvariantCulture)" data-name="@s.Name" aria-label="Cantidad de @s.Name">
+                                        <button type="button" data-step="1" aria-label="Agregar @s.Name">+</button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                @* -------- Resumen -------- *@
+                <aside class="panel summary">
+                    <div class="summary-movie">
+                        <img src="@movie.PosterOrDefault" alt="Póster de @movie.Title">
+                        <div>
+                            <h3>@movie.Title</h3>
+                            <div class="muted" style="font-size:13px">
+                                📍 @theater.Name<br>
+                                🗓️ @Model.Starts.ToString("dddd dd/MM · HH:mm")<br>
+                                🎞️ @Model.Room · @Model.Format
+                            </div>
+                        </div>
+                    </div>
+
+                    <p style="margin:14px 0 0"><strong>Butacas:</strong> <span id="summary-seats">Ninguna seleccionada</span></p>
+                    <ul class="summary-lines" id="summary-lines"></ul>
+                    <ul class="summary-lines" style="margin-top:0">
+                        <li id="summary-discount" hidden style="color:var(--green);font-weight:700"><span>Cupón @Store.CouponCode</span><span></span></li>
+                    </ul>
+
+                    <label class="field">
+                        <span>Cupón de descuento</span>
+                        <input name="coupon" id="coupon" placeholder="Ej. @Store.CouponCode" autocomplete="off">
+                    </label>
+
+                    <div class="summary-total" style="margin-top:14px">
+                        <span>Total</span>
+                        <strong id="summary-total">C$ 0.00</strong>
+                    </div>
+
+                    <button id="buy" class="btn btn-block" disabled>Confirmar compra</button>
+                    <p class="muted" style="font-size:12px;margin:10px 0 0;text-align:center">Compra simulada: no se realiza ningún cobro.</p>
+                </aside>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/booking.js" asp-append-version="true"></script>
+}

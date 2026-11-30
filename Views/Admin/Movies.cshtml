@@ -1,0 +1,50 @@
+@model List<Movie>
+@{
+    ViewData["Title"] = "Películas";
+    ViewData["Subtitle"] = "Catálogo, estados, imágenes y tráileres.";
+    var tickets = (Dictionary<int, int>)ViewBag.Tickets;
+}
+
+@section Actions {
+    <a class="btn" asp-action="MovieForm">+ Nueva película</a>
+}
+
+<div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Película</th>
+                <th>Estado</th>
+                <th>Duración</th>
+                <th class="num">Boletos</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr>
+                    <td><img class="thumb" src="@m.PosterOrDefault" alt=""></td>
+                    <td>
+                        <div class="cell-title">@m.Title</div>
+                        <small class="muted">@m.Genre @(string.IsNullOrWhiteSpace(m.Rating) ? "" : $"· Clasif. {m.Rating}")</small>
+                    </td>
+                    <td><span class="chip @(m.IsBookable ? "" : "chip-gray")">@m.Status</span></td>
+                    <td>@m.DurationText</td>
+                    <td class="num">@tickets.GetValueOrDefault(m.Id)</td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn-icon" title="Ver en el sitio" asp-controller="Home" asp-action="Movie" asp-route-id="@m.Id" target="_blank">👁️</a>
+                            <a class="btn-icon" title="Editar" asp-action="MovieForm" asp-route-id="@m.Id">✏️</a>
+                            <form asp-action="DeleteMovie" method="post" onsubmit="return confirm('¿Eliminar esta película y todas sus funciones?');">
+                                <input type="hidden" name="id" value="@m.Id">
+                                <button class="btn-icon" title="Eliminar" type="submit">🗑️</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

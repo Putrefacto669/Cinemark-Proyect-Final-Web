@@ -1,0 +1,20 @@
+@{
+    int code = ViewBag.Code;
+    bool notFound = code == 404;
+    ViewData["Title"] = notFound ? "Página no encontrada" : "Error";
+}
+
+<section class="section">
+    <div class="container">
+        <div class="panel" style="max-width:560px;margin:0 auto;text-align:center">
+            <div style="font-size:64px">@(notFound ? "🎬" : "🎞️")</div>
+            <h1>@(notFound ? "Escena no encontrada" : "Algo salió mal")</h1>
+            <p class="muted">
+                @(notFound
+                    ? "La página que buscás no existe o ya no está disponible."
+                    : "Ocurrió un error inesperado. Intentá de nuevo en unos minutos.")
+            </p>
+            <a class="btn" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+        </div>
+    </div>
+</section>

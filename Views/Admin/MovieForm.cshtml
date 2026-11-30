@@ -1,0 +1,98 @@
+@model Movie
+@{
+    bool isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? $"Editar: {Model.Title}" : "Nueva película";
+    ViewData["Subtitle"] = "Al guardarla \"En cartelera\" o \"En estreno\" se generan funciones automáticamente.";
+}
+
+@section Actions {
+    <a class="btn btn-outline" asp-action="Movies">← Volver</a>
+}
+
+<form asp-action="SaveMovie" method="post" enctype="multipart/form-data">
+    <input asp-for="Id" type="hidden">
+    <div asp-validation-summary="All" class="alert alert-error" style="display:@(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+
+    <div class="grid-2">
+        <div class="panel">
+            <h2>Información principal</h2>
+            <div class="form-grid">
+                <label class="field full">
+                    <span>Título</span>
+                    <input asp-for="Title" maxlength="180" required>
+                </label>
+                <label class="field">
+                    <span>Estado</span>
+                    <select asp-for="Status" asp-items="@(new SelectList(MovieStatus.All))"></select>
+                </label>
+                <label class="field">
+                    <span>Género</span>
+                    <input asp-for="Genre" placeholder="Acción, drama...">
+                </label>
+                <label class="field">
+                    <span>Duración (minutos)</span>
+                    <input asp-for="Minutes" type="number" min="1" max="600" required>
+                </label>
+                <label class="field">
+                    <span>Clasificación</span>
+                    <input asp-for="Rating" placeholder="A, B, C...">
+                </label>
+                <label class="field">
+                    <span>Fecha de estreno</span>
+                    <input asp-for="ReleaseDate" type="date" asp-format="{0:yyyy-MM-dd}">
+                </label>
+                <label class="field">
+                    <span>Director</span>
+                    <input asp-for="Director">
+                </label>
+                <label class="field full">
+                    <span>Reparto principal</span>
+                    <input asp-for="Cast" placeholder="Actor 1, Actriz 2, Actor 3...">
+                </label>
+                <label class="field full">
+                    <span>Sinopsis</span>
+                    <textarea asp-for="Synopsis" rows="5"></textarea>
+                </label>
+                <label class="field full">
+                    <span>Tráiler (URL de YouTube)</span>
+                    <input asp-for="TrailerUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+                </label>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Imágenes</h2>
+            <div class="form-section">
+                <img class="image-preview" style="max-height:260px;object-fit:contain" src="@Model.PosterOrDefault" alt="Póster actual">
+                <label class="field" style="margin-top:12px">
+                    <span>Póster (archivo)</span>
+                    <input name="posterFile" type="file" accept="image/jpeg,image/png,image/webp">
+                </label>
+                <label class="field" style="margin-top:10px">
+                    <span>o URL del póster</span>
+                    <input asp-for="Poster" placeholder="https://...">
+                </label>
+            </div>
+            <div class="form-section">
+                @if (!string.IsNullOrWhiteSpace(Model.Backdrop))
+                {
+                    <img class="image-preview" src="@Model.Backdrop" alt="Banner actual">
+                }
+                <label class="field" style="margin-top:12px">
+                    <span>Banner horizontal (archivo)</span>
+                    <input name="backdropFile" type="file" accept="image/jpeg,image/png,image/webp">
+                </label>
+                <label class="field" style="margin-top:10px">
+                    <span>o URL del banner</span>
+                    <input asp-for="Backdrop" placeholder="https://...">
+                </label>
+            </div>
+            <p class="muted" style="font-size:13px;margin-top:14px">JPG, PNG o WebP de hasta 5 MB. El banner se usa en el carrusel de inicio.</p>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button class="btn" type="submit">💾 Guardar película</button>
+        <a class="btn btn-outline" asp-action="Movies">Cancelar</a>
+    </div>
+</form>

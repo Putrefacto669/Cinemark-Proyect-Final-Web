@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="container">
+    <section class="auth">
+        <div class="auth-art">
+            <span class="eyebrow">Bienvenido de nuevo</span>
+            <h2>Tu butaca te está esperando</h2>
+            <p>Ingresá para comprar boletos, elegir tus asientos y ver tu historial de compras.</p>
+        </div>
+
+        <div class="auth-form">
+            <h1>Iniciar sesión</h1>
+            <p class="muted">¿No tenés cuenta? <a class="link-arrow" asp-action="Register">Registrate gratis</a></p>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-error">@ViewBag.Error</div>
+            }
+
+            <form method="post" asp-action="Login">
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl">
+                <label class="field">
+                    <span>Correo electrónico</span>
+                    <input name="email" type="email" required autocomplete="email" placeholder="tu@correo.com">
+                </label>
+                <label class="field">
+                    <span>Contraseña</span>
+                    <input name="password" type="password" required autocomplete="current-password">
+                </label>
+                <button class="btn btn-block">Entrar a mi cuenta</button>
+            </form>
+        </div>
+    </section>
+</div>
