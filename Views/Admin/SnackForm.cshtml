@@ -46,14 +46,14 @@
 
         <div class="panel">
             <h2>Imagen</h2>
-            <img class="image-preview" id="snack-preview" src="@Model.ImageOrDefault" alt="Imagen actual">
+            <img class="image-preview" id="snack-preview" src="@Model.ImageOrDefault" data-default="/img/combos/palomitas.svg" alt="Vista previa de la imagen">
             <label class="field" style="margin-top:12px">
                 <span>Subir imagen (archivo)</span>
-                <input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp">
+                <input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" data-preview="#snack-preview">
             </label>
             <label class="field" style="margin-top:10px">
                 <span>o URL / imagen del sitio</span>
-                <input asp-for="Image" id="snack-image" placeholder="/img/combos/palomitas.svg o https://...">
+                <input asp-for="Image" id="snack-image" placeholder="/img/combos/palomitas.svg o https://..." data-image-url data-preview="#snack-preview">
             </label>
             <span class="field" style="margin-top:12px"><span>Ilustraciones incluidas</span></span>
             <div class="checks">
@@ -79,8 +79,9 @@
         // Al elegir una ilustración se completa el campo de imagen y se actualiza la vista previa.
         document.querySelectorAll('[data-asset]').forEach(button => {
             button.addEventListener('click', () => {
-                document.querySelector('#snack-image').value = button.dataset.asset;
-                document.querySelector('#snack-preview').src = button.dataset.asset;
+                const input = document.querySelector('#snack-image');
+                input.value = button.dataset.asset;
+                input.dispatchEvent(new Event('change'));
             });
         });
     </script>

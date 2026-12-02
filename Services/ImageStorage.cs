@@ -52,14 +52,36 @@ public class ImageStorage(IWebHostEnvironment env)
         _ => false,
     };
 
-    /// <summary>Acepta imágenes propias del sitio (/uploads o /img) o URLs HTTPS.</summary>
+    /// <summary>Acepta imágenes propias del sitio (/uploads o /img) o URLs HTTPS de imágenes.</summary>
     static string ValidateUrl(string value)
     {
         bool local = (value.StartsWith("/uploads/", StringComparison.Ordinal) || value.StartsWith("/img/", StringComparison.Ordinal))
                      && !value.Contains("..");
         if (local) return value;
-        if (Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == "https")
-            return value;
-        throw new InvalidOperationException("La URL de imagen debe ser HTTPS o una imagen del sitio.");
+
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme != "https")
+            throw new InvalidOperationException("La URL de imagen debe empezar con https:// o ser una imagen del sitio.");
+
+        if (uri.Host.StartsWith("www.google.", StringComparison.OrdinalIgnoreCase) || uri.Host.StartsWith("google.", StringComparison.OrdinalIgnoreCase))
+        {
+            // Un resultado de Google Imágenes trae la dirección real de la imagen en "imgurl".
+            var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+            if (uri.AbsolutePath == "/imgres" && query.TryGetValue("imgurl", out var imgUrl)
+                && Uri.TryCreate(imgUrl.ToString(), UriKind.Absolute, out var real) && real.Scheme == "https")
+            {
+                return CheckLength(real.ToString());
+            }
+
+            throw new InvalidOperationException(
+                "Ese es un enlace de búsqueda de Google, no de una imagen. Abrí la imagen, hacé clic derecho sobre ella " +
+                "y elegí \"Copiar dirección de imagen\"; ese enlace es el que va aquí.");
+        }
+
+        return CheckLength(value);
     }
+
+    /// <summary>La columna de la base de datos admite hasta 500 caracteres.</summary>
+    static string CheckLength(string url) => url.Length <= 500
+        ? url
+        : throw new InvalidOperationException("La URL de la imagen es demasiado larga (máximo 500 caracteres). Probá subir el archivo en su lugar.");
 }

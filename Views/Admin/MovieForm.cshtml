@@ -63,31 +63,33 @@
         <div class="panel">
             <h2>Imágenes</h2>
             <div class="form-section">
-                <img class="image-preview" style="max-height:260px;object-fit:contain" src="@Model.PosterOrDefault" alt="Póster actual">
+                <img class="image-preview" id="poster-preview" style="max-height:260px;object-fit:contain"
+                     src="@Model.PosterOrDefault" data-default="/img/no-poster.svg" alt="Vista previa del póster">
                 <label class="field" style="margin-top:12px">
                     <span>Póster (archivo)</span>
-                    <input name="posterFile" type="file" accept="image/jpeg,image/png,image/webp">
+                    <input name="posterFile" type="file" accept="image/jpeg,image/png,image/webp" data-preview="#poster-preview">
                 </label>
                 <label class="field" style="margin-top:10px">
                     <span>o URL del póster</span>
-                    <input asp-for="Poster" placeholder="https://...">
+                    <input asp-for="Poster" placeholder="https://.../imagen.jpg" data-image-url data-preview="#poster-preview">
                 </label>
             </div>
             <div class="form-section">
-                @if (!string.IsNullOrWhiteSpace(Model.Backdrop))
-                {
-                    <img class="image-preview" src="@Model.Backdrop" alt="Banner actual">
-                }
+                <img class="image-preview" id="backdrop-preview" src="@Model.Backdrop" alt="Vista previa del banner"
+                     hidden="@string.IsNullOrWhiteSpace(Model.Backdrop)">
                 <label class="field" style="margin-top:12px">
                     <span>Banner horizontal (archivo)</span>
-                    <input name="backdropFile" type="file" accept="image/jpeg,image/png,image/webp">
+                    <input name="backdropFile" type="file" accept="image/jpeg,image/png,image/webp" data-preview="#backdrop-preview">
                 </label>
                 <label class="field" style="margin-top:10px">
                     <span>o URL del banner</span>
-                    <input asp-for="Backdrop" placeholder="https://...">
+                    <input asp-for="Backdrop" placeholder="https://.../banner.jpg" data-image-url data-preview="#backdrop-preview">
                 </label>
             </div>
-            <p class="muted" style="font-size:13px;margin-top:14px">JPG, PNG o WebP de hasta 5 MB. El banner se usa en el carrusel de inicio.</p>
+            <p class="muted" style="font-size:13px;margin-top:14px">
+                JPG, PNG o WebP de hasta 5 MB. El banner se usa en el carrusel de inicio y en la ficha de la película.<br>
+                <strong>Para usar un link:</strong> abrí la imagen, clic derecho → "Copiar dirección de imagen" y pegala aquí.
+            </p>
         </div>
     </div>
 
