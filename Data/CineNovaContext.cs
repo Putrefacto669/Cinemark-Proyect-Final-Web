@@ -19,6 +19,23 @@ public class CineNovaContext(DbContextOptions<CineNovaContext> options) : DbCont
     public DbSet<OrderSeat> OrderSeats => Set<OrderSeat>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
+    /// <summary>
+    /// Antes de guardar, convierte en "" los textos vacíos que llegan como null desde los
+    /// formularios (por ejemplo, "Director" sin completar), porque esas columnas son NOT NULL.
+    /// </summary>
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        foreach (var entry in ChangeTracker.Entries().Where(e => e.State is EntityState.Added or EntityState.Modified))
+        {
+            foreach (var property in entry.Properties)
+            {
+                if (property.Metadata.ClrType == typeof(string) && !property.Metadata.IsNullable && property.CurrentValue == null)
+                    property.CurrentValue = "";
+            }
+        }
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.Entity<Movie>().ToTable("Movies");

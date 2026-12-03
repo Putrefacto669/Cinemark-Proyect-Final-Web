@@ -12,6 +12,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>@(ViewData["Title"] != null ? $"{ViewData["Title"]} | CineNova" : "CineNova | Tu próxima historia")</title>
     <meta name="description" content="CineNova: cartelera, horarios, compra de boletos en línea y dulcería.">
+    <partial name="_ThemeHead" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23d71e3a'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white'>✦</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,6 +40,10 @@
                 <span class="logo-mark">✦</span>
                 <span>CINE<b>NOVA</b></span>
             </a>
+
+            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Cambiar a modo oscuro">
+                <span class="icon-dark" aria-hidden="true">🌙</span><span class="icon-light" aria-hidden="true">☀️</span>
+            </button>
 
             <button class="nav-toggle" type="button" data-nav-toggle aria-label="Abrir menú" aria-expanded="false">☰</button>
 
@@ -131,6 +136,7 @@
         </div>
     </footer>
 
+    <script src="~/js/theme.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

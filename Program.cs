@@ -10,7 +10,13 @@ var builder = WebApplication.CreateBuilder(args);
 // Datos privados (cuenta de Gmail) guardados con "dotnet user-secrets", fuera del repositorio.
 builder.Configuration.AddUserSecrets<Program>(optional: true);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // Con <Nullable> activado, ASP.NET Core trataría como obligatorio cada campo de texto
+    // (por ejemplo, la URL del póster aunque se suba un archivo). Las validaciones reales
+    // están escritas en cada controlador.
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+});
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

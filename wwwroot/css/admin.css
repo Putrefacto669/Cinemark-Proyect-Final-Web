@@ -132,7 +132,7 @@
     overflow: hidden;
     padding: 20px;
     border-radius: var(--radius);
-    background: #fff;
+    background: var(--surface);
     box-shadow: var(--shadow);
 }
 
@@ -251,7 +251,7 @@
     height: 8px;
     overflow: hidden;
     border-radius: 999px;
-    background: #eef0f4;
+    background: var(--surface-2);
 }
 
 .hbar-track span {
@@ -265,7 +265,7 @@
 .table-wrap {
     overflow-x: auto;
     border-radius: var(--radius);
-    background: #fff;
+    background: var(--surface);
     box-shadow: var(--shadow);
 }
 
@@ -277,7 +277,7 @@
 
 .table th {
     padding: 12px 16px;
-    background: #f8f9fb;
+    background: var(--surface-2);
     color: var(--muted);
     font-size: 12px;
     font-weight: 800;
@@ -294,7 +294,7 @@
 }
 
 .table tr:hover td {
-    background: #fcfcfd;
+    background: var(--surface-hover);
 }
 
 .table .thumb {
@@ -339,7 +339,7 @@
     height: 34px;
     border: 1px solid var(--line);
     border-radius: 8px;
-    background: #fff;
+    background: var(--surface);
     cursor: pointer;
     font-size: 15px;
 }
@@ -388,7 +388,7 @@
     padding: 8px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    background: #fff;
+    background: var(--surface);
     font-weight: 600;
     cursor: pointer;
 }
@@ -403,7 +403,7 @@
     max-height: 200px;
     object-fit: cover;
     border-radius: 10px;
-    background: #eef0f4;
+    background: var(--surface-2);
 }
 
 .image-hint {
@@ -422,7 +422,7 @@
 }
 
 .image-hint.bad {
-    color: var(--red-dark);
+    color: var(--red-text);
 }
 
 .form-actions {

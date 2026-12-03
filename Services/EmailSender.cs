@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Mail;
+using System.Net.Mime;
+using System.Text;
 
 namespace CineNova.Services;
 
@@ -46,11 +48,14 @@ public class EmailSender(Microsoft.Extensions.Options.IOptions<EmailOptions> opt
             {
                 From = new MailAddress(settings.User, settings.FromName),
                 Subject = subject,
-                Body = html,
-                IsBodyHtml = true,
+                SubjectEncoding = Encoding.UTF8,
             };
             message.To.Add(to);
-            message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(plainText, null, "text/plain"));
+
+            // El correo lleva dos versiones del mismo contenido (multipart/alternative):
+            // primero texto plano y al final HTML; el cliente de correo muestra la última que soporta.
+            message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(plainText, Encoding.UTF8, MediaTypeNames.Text.Plain));
+            message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(html, Encoding.UTF8, MediaTypeNames.Text.Html));
 
             using var client = new SmtpClient(settings.SmtpHost, settings.Port)
             {
