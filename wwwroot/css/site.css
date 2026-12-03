@@ -1197,6 +1197,13 @@ textarea:focus {
     gap: 10px;
     overflow-x: auto;
     padding-bottom: 6px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+}
+
+.date-strip .date-chip {
+    scroll-snap-align: start;
 }
 
 .date-chip {
@@ -1935,6 +1942,63 @@ textarea:focus {
 }
 
 /* ---------- Responsivo ---------- */
+
+/* Las columnas de los diseños en grilla nunca se ensanchan por su contenido
+   (tira de fechas, mapa de butacas, textos largos): ese contenido se adapta o se desplaza. */
+.two-col > *,
+.booking-layout > *,
+.result-card > *,
+.billboard-row > *,
+.about > *,
+.promo-grid > *,
+.order-card > *,
+.ticket > *,
+.ticket-main > * {
+    min-width: 0;
+}
+
+/* Palabras muy largas o sin espacios ("Anime,Comedia,Accion") se cortan en vez de salirse. */
+body {
+    overflow-wrap: break-word;
+}
+
+input[type="file"] {
+    max-width: 100%;
+}
+
+/* Celulares muy angostos (320-360 px) */
+@media (max-width: 360px) {
+    .container {
+        padding: 0 14px;
+    }
+
+    .seat-row {
+        gap: 2px;
+    }
+
+    .seat {
+        width: 21px;
+        height: 22px;
+        font-size: 8px;
+    }
+
+    .seat-row .row-label {
+        width: 12px;
+    }
+
+    .seat-row .aisle {
+        width: 6px;
+    }
+
+    .date-chip {
+        min-width: 62px;
+        padding: 8px;
+    }
+
+    .btn {
+        padding: 11px 16px;
+    }
+}
 @media (max-width: 1200px) {
     .header .container {
         gap: 18px;
@@ -1958,7 +2022,8 @@ textarea:focus {
         grid-template-columns: 1fr 1fr 1fr;
     }
 
-    .quickbuy-title {
+    .quickbuy-title,
+    .quickbuy form .btn {
         grid-column: 1 / -1;
     }
 
@@ -2066,6 +2131,87 @@ textarea:focus {
 @media (max-width: 600px) {
     .section {
         padding: 44px 0;
+    }
+
+    /* Carrusel: botones en una sola fila y los puntos con más aire */
+    .hero-slider {
+        height: 540px;
+    }
+
+    .slide .container {
+        padding-bottom: 60px;
+    }
+
+    .slide-content p {
+        -webkit-line-clamp: 2;
+        font-size: 15px;
+    }
+
+    .slide-actions {
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .slide-actions .btn {
+        padding: 10px 16px;
+        font-size: 14px;
+    }
+
+    .slider-dots {
+        bottom: 74px;
+    }
+
+    /* Barra de pasos más compacta (en celular solo se ven los números) */
+    .steps li + li::before {
+        width: 18px;
+        margin: 0 6px;
+    }
+
+    /* Butacas más chicas para que la sala completa entre en la pantalla */
+    .seat-row {
+        gap: 3px;
+        min-width: 0;
+    }
+
+    .seat {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px 6px 4px 4px;
+        font-size: 9px;
+    }
+
+    .seat-row .row-label {
+        width: 14px;
+        font-size: 12px;
+    }
+
+    .seat-row .aisle {
+        width: 8px;
+    }
+
+    .screen {
+        margin-bottom: 20px;
+        letter-spacing: .25em;
+    }
+
+    .legend {
+        gap: 10px 16px;
+        font-size: 12px;
+    }
+
+    /* Dulcería en la compra: el selector de cantidad baja debajo del texto */
+    .snack-row {
+        grid-template-columns: 64px 1fr;
+    }
+
+    .snack-row img {
+        width: 64px;
+        height: 48px;
+    }
+
+    .snack-row .stepper {
+        grid-column: 2;
+        justify-self: start;
     }
 
     .quickbuy form,
