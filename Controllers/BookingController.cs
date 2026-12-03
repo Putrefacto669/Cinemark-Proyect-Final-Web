@@ -10,7 +10,7 @@ namespace CineNova.Controllers;
 /// Compra de boletos en 4 pasos:
 /// 1. Elegir función (Index) → 2. Butacas y 3. Dulcería (Seats) → 4. Confirmación (Ticket).
 /// </summary>
-public class BookingController(Store store) : Controller
+public class BookingController(Store store, EmailSender mailer) : Controller
 {
     int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -66,7 +66,7 @@ public class BookingController(Store store) : Controller
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Buy(int showId, string? seats, string? coupon)
+    public async Task<IActionResult> Buy(int showId, string? seats, string? coupon)
     {
         var selectedSeats = (seats ?? "")
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -86,7 +86,23 @@ public class BookingController(Store store) : Controller
             TempData["Error"] = error;
             return RedirectToAction("Seats", new { id = showId });
         }
+
+        // La compra ya está guardada; si el correo falla, el comprobante sigue disponible en la web.
+        TempData["EmailSent"] = await SendPurchaseEmail(order);
         return RedirectToAction("Ticket", new { id = order.Id });
+    }
+
+    /// <summary>Envía al cliente el correo con los datos de su compra.</summary>
+    async Task<bool> SendPurchaseEmail(Order order)
+    {
+        var user = store.FindUser(CurrentUserId);
+        var show = store.Shows.FirstOrDefault(s => s.Id == order.ShowtimeId);
+        if (user == null || show == null) return false;
+
+        var movie = store.Movies.First(m => m.Id == show.MovieId);
+        var theater = store.Theaters.First(t => t.Id == show.TheaterId);
+        var (subject, html, text) = EmailTemplates.PurchaseConfirmation(user, order, show, movie, theater, store.Snacks);
+        return await mailer.SendAsync(user.Email, subject, html, text);
     }
 
     /// <summary>Paso 4: comprobante de una compra (solo del usuario que la hizo).</summary>

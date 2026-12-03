@@ -16,7 +16,16 @@
 
             @if (ViewBag.Error != null)
             {
-                <div class="alert alert-error">@ViewBag.Error</div>
+                <div class="alert alert-error">
+                    @ViewBag.Error
+                    @if (ViewBag.UnconfirmedEmail != null)
+                    {
+                        <form method="post" asp-action="ResendConfirmation" style="margin-top:10px">
+                            <input type="hidden" name="email" value="@ViewBag.UnconfirmedEmail">
+                            <button class="btn btn-sm" type="submit">Reenviar correo de confirmación</button>
+                        </form>
+                    }
+                </div>
             }
 
             <form method="post" asp-action="Login">

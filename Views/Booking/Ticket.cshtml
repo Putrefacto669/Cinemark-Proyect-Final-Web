@@ -15,6 +15,14 @@
             <div style="font-size:52px">🎉</div>
             <h1>¡Compra confirmada!</h1>
             <p class="muted">Presentá este código en la entrada de la sala. ¡Disfrutá la función!</p>
+            @if (TempData["EmailSent"] is bool emailSent)
+            {
+                <p class="@(emailSent ? "" : "muted")" style="font-weight:600">
+                    @(emailSent
+                        ? $"📧 Te enviamos la confirmación a {User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value}."
+                        : "No pudimos enviar el correo de confirmación, pero tu compra está guardada en \"Mis boletos\".")
+                </p>
+            }
         </div>
 
         <div class="ticket">

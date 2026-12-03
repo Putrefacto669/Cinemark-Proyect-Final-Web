@@ -7,6 +7,9 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Datos privados (cuenta de Gmail) guardados con "dotnet user-secrets", fuera del repositorio.
+builder.Configuration.AddUserSecrets<Program>(optional: true);
+
 builder.Services.AddControllersWithViews();
 
 builder.Services
@@ -28,6 +31,11 @@ builder.Services.AddDbContextFactory<CineNovaContext>(options => options.UseSqlS
 
 builder.Services.AddSingleton<Store>();
 builder.Services.AddSingleton<ImageStorage>();
+
+// Correo por Gmail. La cuenta y la contraseña de aplicación se guardan con
+// "dotnet user-secrets" (fuera del proyecto), nunca en appsettings.json.
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
+builder.Services.AddSingleton<EmailSender>();
 
 var app = builder.Build();
 

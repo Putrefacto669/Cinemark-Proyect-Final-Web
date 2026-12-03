@@ -1,6 +1,9 @@
+using System.Security.Cryptography;
+using System.Text;
 using CineNova.Data;
 using CineNova.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 
 namespace CineNova.Services;
@@ -193,23 +196,29 @@ public class Store(IDbContextFactory<CineNovaContext> factory)
         return result == PasswordVerificationResult.Failed ? null : user;
     }
 
-    public bool Register(string name, string email, string password)
+    /// <summary>
+    /// Crea una cuenta de cliente (nunca administrador) sin confirmar.
+    /// Devuelve el usuario y el código de confirmación que se envía por correo,
+    /// o null si el correo ya está registrado.
+    /// </summary>
+    public (UserRecord user, string token)? Register(string name, string email, string password)
     {
         using var db = Db();
-        if (db.Users.Any(u => u.Email == email)) return false;
+        if (db.Users.Any(u => u.Email == email)) return null;
 
-        var user = new UserRecord { Name = name, Email = email, Created = DateTime.Now };
+        var user = new UserRecord { Name = name, Email = email, Created = DateTime.Now, Admin = false, EmailConfirmed = false };
         user.PasswordHash = hasher.HashPassword(user, password);
+        string token = SetNewConfirmationToken(user);
         db.Users.Add(user);
 
         try
         {
             db.SaveChanges();
-            return true;
+            return (user, token);
         }
         catch (DbUpdateException)
         {
-            return false; // otro registro con el mismo correo se guardó al mismo tiempo
+            return null; // otro registro con el mismo correo se guardó al mismo tiempo
         }
     }
 
@@ -219,18 +228,55 @@ public class Store(IDbContextFactory<CineNovaContext> factory)
         return db.Users.AsNoTracking().FirstOrDefault(u => u.Email == email);
     }
 
-    /// <summary>Da o quita el rol de administrador. Siempre debe quedar al menos un administrador.</summary>
-    public (bool ok, string error) SetAdmin(int userId, bool admin)
+    public UserRecord? FindUser(int id)
+    {
+        using var db = Db();
+        return db.Users.AsNoTracking().FirstOrDefault(u => u.Id == id);
+    }
+
+    /// <summary>Genera un código nuevo para reenviar el correo de confirmación.</summary>
+    public (UserRecord user, string token)? NewConfirmationToken(string email)
+    {
+        using var db = Db();
+        var user = db.Users.FirstOrDefault(u => u.Email == email);
+        if (user == null || user.EmailConfirmed) return null;
+
+        string token = SetNewConfirmationToken(user);
+        db.SaveChanges();
+        return (user, token);
+    }
+
+    /// <summary>Marca el correo como confirmado si el código es correcto y no venció.</summary>
+    public UserRecord? ConfirmEmail(int userId, string token)
     {
         using var db = Db();
         var user = db.Users.Find(userId);
-        if (user == null) return (false, "El usuario no existe.");
-        if (!admin && user.Admin && db.Users.Count(u => u.Admin) == 1)
-            return (false, "Debe quedar al menos un administrador.");
+        if (user == null) return null;
+        if (user.EmailConfirmed) return user;
 
-        user.Admin = admin;
+        bool valid = user.ConfirmationTokenHash != null
+                     && user.ConfirmationExpires > DateTime.Now
+                     && CryptographicOperations.FixedTimeEquals(
+                            Convert.FromHexString(user.ConfirmationTokenHash), SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+        if (!valid) return null;
+
+        user.EmailConfirmed = true;
+        user.ConfirmationTokenHash = null;
+        user.ConfirmationExpires = null;
         db.SaveChanges();
-        return (true, "");
+        return user;
+    }
+
+    /// <summary>
+    /// Crea un código aleatorio de un solo uso, válido 24 horas. En la base de
+    /// datos solo se guarda su hash, así que no se puede reconstruir el enlace.
+    /// </summary>
+    static string SetNewConfirmationToken(UserRecord user)
+    {
+        string token = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
+        user.ConfirmationTokenHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+        user.ConfirmationExpires = DateTime.Now.AddHours(24);
+        return token;
     }
 
     // =====================================================================

@@ -1,7 +1,7 @@
 @model List<UserRecord>
 @{
     ViewData["Title"] = "Usuarios";
-    ViewData["Subtitle"] = $"{Model.Count} cuentas registradas · {Model.Count(u => u.Admin)} administradores";
+    ViewData["Subtitle"] = $"{Model.Count} cuentas · {Model.Count(u => !u.Admin && u.EmailConfirmed)} clientes confirmados · 1 administrador";
     var stats = (Dictionary<int, (int Orders, decimal Spent)>)ViewBag.Stats;
     int currentUserId = ViewBag.CurrentUserId;
 }
@@ -12,9 +12,10 @@
             <tr>
                 <th>Usuario</th>
                 <th>Rol</th>
+                <th>Correo</th>
+                <th>Registro</th>
                 <th class="num">Compras</th>
                 <th class="num">Gastado</th>
-                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -32,19 +33,19 @@
                         </div>
                     </td>
                     <td><span class="chip @(u.Admin ? "" : "chip-gray")">@(u.Admin ? "Administrador" : "Cliente")</span></td>
-                    <td class="num">@s.Orders</td>
-                    <td class="num">C$ @s.Spent.ToString("N2")</td>
                     <td>
-                        @if (u.Id != currentUserId)
+                        @if (u.Admin || u.EmailConfirmed)
                         {
-                            <form asp-action="SetAdmin" method="post" class="actions"
-                                  onsubmit="return confirm('@(u.Admin ? "¿Quitar el rol de administrador a este usuario?" : "¿Dar acceso de administrador a este usuario?")');">
-                                <input type="hidden" name="id" value="@u.Id">
-                                <input type="hidden" name="admin" value="@((!u.Admin).ToString().ToLower())">
-                                <button class="btn btn-sm btn-outline" type="submit">@(u.Admin ? "Quitar admin" : "Hacer admin")</button>
-                            </form>
+                            <span class="chip" style="background:#e6f6ed;color:#17733f">✓ Confirmado</span>
+                        }
+                        else
+                        {
+                            <span class="chip chip-gray">Pendiente</span>
                         }
                     </td>
+                    <td>@u.Created.ToString("dd/MM/yyyy")</td>
+                    <td class="num">@s.Orders</td>
+                    <td class="num">C$ @s.Spent.ToString("N2")</td>
                 </tr>
             }
         </tbody>

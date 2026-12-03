@@ -126,22 +126,7 @@ public partial class AdminController : Controller
             u => u.Id,
             u => (Orders: orders.Count(o => o.UserId == u.Id), Spent: orders.Where(o => o.UserId == u.Id).Sum(o => o.Total)));
         ViewBag.CurrentUserId = CurrentUserId;
+        // Solo existe un administrador (lo garantiza la base de datos); el resto son clientes.
         return View(store.Users.OrderBy(u => u.Id).ToList());
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult SetAdmin(int id, bool admin)
-    {
-        if (id == CurrentUserId)
-        {
-            TempData["Error"] = "No podés cambiar tu propio rol.";
-            return RedirectToAction("Users");
-        }
-
-        var (ok, error) = store.SetAdmin(id, admin);
-        if (ok) TempData["Message"] = admin ? "El usuario ahora es administrador." : "Se quitó el rol de administrador.";
-        else TempData["Error"] = error;
-        return RedirectToAction("Users");
     }
 }

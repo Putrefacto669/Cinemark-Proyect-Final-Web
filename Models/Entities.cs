@@ -127,6 +127,15 @@ public class UserRecord
     public string PasswordHash { get; set; } = "";
     public bool Admin { get; set; }
     public DateTime Created { get; set; } = DateTime.Now;
+
+    /// <summary>True cuando el usuario abrió el enlace enviado a su correo.</summary>
+    public bool EmailConfirmed { get; set; }
+
+    /// <summary>Hash SHA-256 del código de confirmación (el código real solo viaja en el correo).</summary>
+    public string? ConfirmationTokenHash { get; set; }
+
+    /// <summary>Fecha límite para usar el enlace de confirmación.</summary>
+    public DateTime? ConfirmationExpires { get; set; }
 }
 
 /// <summary>Compra de boletos (tabla Orders).</summary>

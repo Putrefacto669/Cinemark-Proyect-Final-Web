@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "Revisá tu correo";
+    string? email = ViewBag.Email;
+    bool sent = ViewBag.Sent;
+    bool configured = ViewBag.EmailConfigured;
+}
+
+<section class="section">
+    <div class="container">
+        <div class="panel" style="max-width:560px;margin:0 auto;text-align:center">
+            <div style="font-size:60px">📧</div>
+            <h1>Revisá tu correo</h1>
+
+            @if (sent)
+            {
+                <p>Te enviamos un enlace de confirmación a <strong>@email</strong>.</p>
+                <p class="muted">Abrilo para activar tu cuenta. Si no lo ves en unos minutos, revisá la carpeta de <strong>spam</strong> o <strong>promociones</strong>. El enlace vence en 24 horas.</p>
+            }
+            else if (!configured)
+            {
+                <div class="alert alert-error" style="text-align:left">
+                    El envío de correos todavía no está configurado en el servidor, así que el enlace de confirmación
+                    se escribió en la consola donde corre la aplicación. Consultá el README para configurar Gmail.
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-error">No pudimos enviar el correo. Intentá reenviarlo en unos minutos.</div>
+            }
+
+            <form method="post" asp-action="ResendConfirmation" style="margin-top:22px">
+                <input type="hidden" name="email" value="@email">
+                <button class="btn btn-outline" type="submit">Reenviar correo</button>
+            </form>
+            <p style="margin-top:18px"><a class="link-arrow" asp-action="Login">Ir a iniciar sesión →</a></p>
+        </div>
+    </div>
+</section>

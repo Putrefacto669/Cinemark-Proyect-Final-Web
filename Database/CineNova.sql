@@ -24,6 +24,11 @@ GO
 USE CineNova;
 GO
 
+-- Necesario para el índice filtrado y las columnas JSON (SSMS ya lo trae activado; sqlcmd no).
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
 /* ---------------------------------------------------------------------
    Eliminar tablas anteriores (en orden inverso a sus dependencias)
    --------------------------------------------------------------------- */
@@ -129,8 +134,16 @@ CREATE TABLE dbo.Users (
     Email        NVARCHAR(150) NOT NULL CONSTRAINT UQ_Users_Email UNIQUE,
     PasswordHash NVARCHAR(200) NOT NULL,
     Admin        BIT           NOT NULL CONSTRAINT DF_Users_Admin   DEFAULT 0,
-    Created      DATETIME2(0)  NOT NULL CONSTRAINT DF_Users_Created DEFAULT SYSDATETIME()
+    Created      DATETIME2(0)  NOT NULL CONSTRAINT DF_Users_Created DEFAULT SYSDATETIME(),
+    -- Confirmación del correo: la cuenta se activa con el enlace enviado por Gmail.
+    EmailConfirmed        BIT           NOT NULL CONSTRAINT DF_Users_EmailConfirmed DEFAULT 0,
+    ConfirmationTokenHash NVARCHAR(64)  NULL,  -- SHA-256 del código; el código real solo viaja en el correo
+    ConfirmationExpires   DATETIME2(0)  NULL
 );
+GO
+
+-- Solo puede existir UN administrador: índice único filtrado sobre Admin = 1.
+CREATE UNIQUE INDEX UQ_Users_SingleAdmin ON dbo.Users (Admin) WHERE Admin = 1;
 GO
 
 /* ---------------------------------------------------------------------
@@ -235,6 +248,10 @@ SET IDENTITY_INSERT dbo.Users ON;
 INSERT INTO dbo.Users (Id, Name, Email, PasswordHash, Admin, Created) VALUES
 (1, N'Administrador', N'admin@cinenova.local', N'AQAAAAIAAYagAAAAELzIRqd310wLNirKcXGnwaImqVmURNHBLjn4o3zynHkTIEDAYqVQUY4LQB34HdIPBQ==', 1, '2026-11-30T10:14:16');
 SET IDENTITY_INSERT dbo.Users OFF;
+GO
+
+-- El administrador no necesita confirmar su correo.
+UPDATE dbo.Users SET EmailConfirmed = 1 WHERE Admin = 1;
 GO
 
 /* =====================================================================
